@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>プロ仕様 名付け・姓名判断 鑑定ダッシュボード</title>
+<style>
+  :root {
+    --primary: #2c4a52;
+    --primary-light: #3d646e;
+    --accent: #b8860b;
+    --accent-bg: #fdf8ec;
+    --bg: #f4f6f7;
+    --card: #ffffff;
+    --text: #222629;
+    --muted: #64748b;
+    --border: #dce2e6;
+    --success: #15803d;
+    --success-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .header-badge {
+    font-size: 0.72rem;
+    background: rgba(255,255,255,0.18);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: normal;
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .nav-tab {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  .nav-tab:hover { background: rgba(255,255,255,0.22); }
+  .nav-tab.active {
+    background: #fff;
+    color: var(--primary);
+  }
+
+  .container {
+    max-width: 1360px;
+    margin: 18px auto;
+    padding: 0 16px;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 390px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .grid-layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 12px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--bg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .section-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 14px 0 6px 0;
+    display: block;
+  }
+
+  /* 苗字入力テーブル */
+  .surname-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .surname-box {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+  }
+  .surname-box label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .surname-char {
+    width: 100%;
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-align: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 4px;
+    margin-bottom: 6px;
+  }
+  .stroke-pair {
+    display: flex;
+    gap: 4px;
+    font-size: 0.72rem;
+  }
+  .stroke-pair div { flex: 1; }
+  .stroke-pair input {
+    width: 100%;
+    text-align: center;
+    padding: 3px 2px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    font-size: 0.82rem;
+  }
+
+  .info-banner {
+    background: var(--accent-bg);
+    border: 1px solid #f3e0b5;
+    color: #785305;
+    font-size: 0.78rem;
+    padding: 8px 10px;
+    border-radius: 6px;
+    margin-top: 8px;
+  }
+
+  /* ラジオ・チェックボックス */
+  .radio-group, .check-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.84rem;
+    transition: 0.12s;
+  }
+  .option-item:hover { background: #f8fafc; }
+  .option-item input { margin-top: 3px; accent-color: var(--primary); }
+  .option-desc {
+    display: block;
+    font-size: 0.73rem;
+    color: var(--muted);
+  }
+
+  .inline-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .pill-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    background: #fff;
+    user-select: none;
+  }
+  .pill-check input { accent-color: var(--primary); }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  select, input[type="number"], input[type="text"], textarea {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-family: inherit;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 7px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    width: 100%;
+    font-size: 0.96rem;
+    padding: 12px;
+  }
+  .btn-primary:hover { background: var(--primary-light); }
+  .btn-outline {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+  .btn-outline:hover { background: #f1f5f9; }
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* 結果テーブル */
+  .summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-size: 0.84rem;
+  }
+  .table-wrap {
+    max-height: 360px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    background: #f1f5f9;
+    color: var(--primary);
+    font-weight: 700;
+    text-align: center;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--border);
+    z-index: 1;
+  }
+  td {
+    padding: 8px 6px;
+    text-align: center;
+    border-bottom: 1px solid #eef2f5;
+  }
+  tbody tr { cursor: pointer; transition: 0.1s; }
+  tbody tr:hover { background: #f0f7ff; }
+  tbody tr.selected { background: var(--accent-bg); font-weight: 600; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.73rem;
+    font-weight: 700;
+  }
+  .badge-good { background: var(--success-bg); color: var(--success); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-neutral { background: #e2e8f0; color: #334155; }
+
+  /* 漢字候補エリア */
+  .kanji-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .kanji-col {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    background: #fafbfc;
+  }
+  .kanji-col-header {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--primary);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .kanji-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .kanji-chip {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 5px 8px;
+    cursor: pointer;
+    text-align: center;
+    min-width: 54px;
+    transition: 0.12s;
+  }
+  .kanji-chip:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .kanji-chip.picked {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .kanji-chip .k-char { font-size: 1.2rem; font-weight: 700; display: block; }
+  .kanji-chip .k-meta { font-size: 0.65rem; opacity: 0.85; display: block; }
+
+  .preview-box {
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--accent-bg);
+    border: 1px solid #ebd39b;
+    border-radius: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .preview-name {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: 0.08em;
+  }
+
+  /* カスタマイズ画面 */
+  .luck-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+    gap: 6px;
+    max-height: 450px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .luck-cell {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px;
+    font-size: 0.76rem;
+    background: #fff;
+  }
+  .luck-cell strong { font-size: 0.88rem; color: var(--primary); }
+  .luck-toggles {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    gap: 3px;
+  }
+  .luck-btn {
+    flex: 1;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 2px 0;
+    font-size: 0.68rem;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #64748b;
+  }
+  .luck-btn.on {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span>✦ 名付け・姓名判断 鑑定ツール</span>
+    <span class="header-badge">プロ仕様・2文字/3文字対応</span>
+  </h1>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('main')">① 鑑定・画数検索</button>
+    <button class="nav-tab" onclick="switchTab('memo')">② 提案リスト出力 (<span id="savedCount">0</span>)</button>
+    <button class="nav-tab" onclick="switchTab('settings')">③ 吉数・漢字辞書設定</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ==================== タブ1：メイン鑑定画面 ==================== -->
+  <div id="tab-main" class="tab-content active">
+    <div class="grid-layout">
+
+      <!-- 左カラム：依頼者カルテ＆条件設定 -->
+      <div>
+        <div class="card">
+          <h2 class="card-title">1. 依頼者の苗字入力</h2>
+          <div class="surname-grid">
+            <div class="surname-box">
+              <label>苗字 1文字目</label>
+              <input type="text" id="sChar0" class="surname-char" maxlength="1" value="佐" oninput="onSurnameCharInput(0)">
+              <div class="stroke-pair">
+                <div>新<input type="number" id="sNew0" min="1" max="35" value="7"></div>
+                <div>旧<input type="number" id="sOld0" min="1" max="35" value="7"></div>
+              </div>
+            </div>
+            <div class="surname-box">
+              <label>苗字 2文字目</label>
+              <input type="text" id="sChar1" class="surname-char" maxlength="1" value="藤" oninput="onSurnameCharInput(1)">
+              <div class="stroke-pair">
+                <div>新<input type="number" id="sNew1" min="0" max="35" value="18"></div>
+                <div>旧<input type="number" id="sOld1" min="0" max="35" value="21"></div>
+              </div>
+            </div>
+            <div class="surname-box">
+              <label>苗字 3文字目(任意)</label>
+              <input type="text" id="sChar2" class="surname-char" maxlength="1" placeholder="-" oninput="onSurnameCharInput(2)">
+              <div class="stroke-pair">
+                <div>新<input type="number" id="sNew2" min="0" max="35" value="0"></div>
+                <div>旧<input type="number" id="sOld2" min="0" max="35" value="0"></div>
+              </div>
+            </div>
+          </div>
+          <div id="surnameStatus" class="info-banner">
+            苗字「佐藤」：新字体合計 25画 / 旧字体合計 28画（2文字苗字・霊数なし）
+          </div>
+
+          <span class="section-label">2. 生成する名前の文字数（1文字名は自動除外）</span>
+          <div class="inline-checks">
+            <label class="pill-check"><input type="checkbox" id="len2" checked> 2文字名</label>
+            <label class="pill-check"><input type="checkbox" id="len3" checked> 3文字名</label>
+          </div>
+          <div class="row-2" style="margin-top:8px;">
+            <div>
+              <label style="font-size:0.74rem; color:var(--muted);">1文字の最小画数</label>
+              <input type="number" id="minStroke" min="1" max="20" value="2">
+            </div>
+            <div>
+              <label style="font-size:0.74rem; color:var(--muted);">1文字の最大画数</label>
+              <input type="number" id="maxStroke" min="1" max="22" value="16">
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">3. 流派・こだわり条件スイッチ</h2>
+
+          <span class="section-label">① 画数カウント基準（いずれか1つ）</span>
+          <div class="radio-group">
+            <label class="option-item">
+              <input type="radio" name="countMode" value="strict" checked>
+              <div>
+                <strong>厳格・新旧完全一致モード</strong>
+                <span class="option-desc">新字体と旧字体で画数が変わらない漢字のみ抽出（草冠・さんずい等は除外）</span>
+              </div>
+            </label>
+            <label class="option-item">
+              <input type="radio" name="countMode" value="old">
+              <div>
+                <strong>伝統・旧字体（康熙字典体）優先モード</strong>
+                <span class="option-desc">旧字体画数で吉数になればOK（草冠=6画・さんずい=4画等の漢字も使用可）</span>
+              </div>
+            </label>
+            <label class="option-item">
+              <input type="radio" name="countMode" value="new">
+              <div>
+                <strong>現代・新字体（戸籍）優先モード</strong>
+                <span class="option-desc">現代の見た目通りの画数で吉数になればOK（新旧ズレる漢字も使用可）</span>
+              </div>
+            </label>
+          </div>
+
+          <span class="section-label">② 吉凶判定の参照サイト（チェックした全サイトで吉以上）</span>
+          <div class="inline-checks">
+            <label class="pill-check"><input type="checkbox" id="siteTora" checked> 虎の舞</label>
+            <label class="pill-check"><input type="checkbox" id="siteBiz" checked> 名前占い.biz</label>
+            <label class="pill-check"><input type="checkbox" id="siteShiawase" checked> 幸せ名前</label>
+          </div>
+
+          <span class="section-label">③ 統計・字形・相性フィルター</span>
+          <div class="check-group">
+            <label class="option-item">
+              <input type="checkbox" id="filterSansai">
+              <div>
+                <strong>三才配置（五行：木火土金水）の良相性のみ</strong>
+                <span class="option-desc">天格・人格・地格の五行バランスが「大吉・吉」になる組み合わせに限定</span>
+              </div>
+            </label>
+            <label class="option-item">
+              <input type="checkbox" id="filterNg" checked>
+              <div>
+                <strong>けんけんTV基準：NG漢字を除外</strong>
+                <span class="option-desc">統計・観相学的に避けるべきとされる漢字を候補から除外</span>
+              </div>
+            </label>
+            <label class="option-item">
+              <input type="checkbox" id="filterSym">
+              <div>
+                <strong>けんけんTV基準：左右対称の漢字のみ</strong>
+                <span class="option-desc">左右
