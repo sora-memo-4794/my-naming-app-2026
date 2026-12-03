@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+　<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -195,7 +195,54 @@ tbody tr{cursor:pointer}tbody tr:hover{background:#f0f7ff}tbody tr.selected{back
   </div>
 </div>
 <script>
-const SURNAME_DICT={'一':[1,1],'乙':[1,1],'二':[2,2],'十':[2,2],'八':[2,2],'入':[2,2],'九':[2,2],'力':[2,2],'三':[3,3],'上':[3,3],'下':[3,3],'丸':[3,3],'久':[3,3],'千':[3,3],'口':[3,3],'土':[3,3],'大':[3,3],'小':[3,3],'山':[3,3],'川':[3,3],'工':[3,3],'子':[3,3],'中':[4,4],'井':[4,4],'今':[4,4],'内':[4,4],'太':[4,4],'天':[4,4],'日':[4,4],'月':[4,4],'木':[4,4],'水':[4,4],'火':[4,4],'片':[4,4],'王':[4,4],'文':[4,4],'方':[4,4],'戸':[4,4],'手':[4,4],'毛':[4,4],'氏':[4,4],'比':[4,4],'犬':[4,4],'五':[4,4],'元':[4,4],'仁':[4,4],'友':[4,4],'世':[5,5],'主':[5,5],'以':[5,5],'加':[5,5],'北':[5,5],'古':[5,5],'右':[5,5],'左':[5,5],'市':[5,5],'平':[5,5],'広':[5,15],'本':[5,5],'正':[5,5],'民':[5,5],'永':[5,5],'玄':[5,5],'玉':[5,5],'生':[5,5],'田':[5,5],'由':[5,5],'甲':[5,5],'申':[5,5],'白':[5,5],'目':[5,5],'矢':[5,5],'石':[5,5],'立':[5,5],'穴':[5,5],'辺':[5,22],'伊':[6,6],'伏':[6,6],'光':[6,6],'吉':[6,6],'同':[6,6],'向':[6,6],'地':[6,6],'多':[6,6],'宇':[6,6],'守':[6,6],'安':[6,6],'寺':[6,6],'年':[6,6],'庄':[6,6],'成':[6,7],'早':[6,6],'有':[6,6],'朱':[6,6],'江':[6,7],'池':[6,7],'百':[6,6],'竹':[6,6],'米':[6,6],'糸':[6,6],'羽':[6,6],'老':[6,6],'耳':[6,6],'色':[6,6],'行':[6,6],'衣':[6,6],'西':[6,6],'辻':[6,10],'佐':[7,7],'住':[7,7],'余':[7,7],'作':[7,7],'利':[7,7],'坂':[7,7],'均':[7,7],'尾':[7,7],'志':[7,7],'我':[7,7],'折':[7,7],'杉':[7,7],'村':[7,7],'李':[7,7],'沢':[7,17],'男':[7,7],'町':[7,7],'良':[7,7],'花':[7,10],'芳':[7,10],'芹':[7,10],'見':[7,7],'角':[7,7],'言':[7,7],'谷':[7,7],'豆':[7,7],'貝':[7,7],'赤':[7,7],'走':[7,7],'足':[7,7],'車':[7,7],'辛':[7,7],'辰':[7,7],'近':[7,11],'那':[7,11],'邦':[7,11],'里':[7,7],'阪':[7,12],'麦':[7,11],'並':[8,8],'京':[8,8],'児':[8,8],'和':[8,8],'周':[8,8],'坪':[8,8],'夜':[8,8],'定':[8,8],'実':[8,14],'宝':[8,20],'岡':[8,8],'岩':[8,8],'岸':[8,8],'幸':[8,8],'府':[8,8],'延':[8,8],'忠':[8,8],'所':[8,8],'明':[8,8],'服':[8,8],'東':[8,8],'松':[8,8],'板':[8,8],'林':[8,8],'枝':[8,8],'武':[8,8],'歩':[8,7],'河':[8,9],'油':[8,9],'治':[8,9],'沼':[8,9],'法':[8,9],'波':[8,9],'牧':[8,8],'物':[8,8],'直':[8,8],'的':[8,8],'知':[8,8],'空':[8,8],'者':[8,9],'若':[8,11],'苦':[8,11],'茂':[8,11],'苗':[8,11],'英':[8,11],'虎':[8,8],'表':[8,8],'迫':[8,12],'金':[8,8],'長':[8,8],'門':[8,8],'阿':[8,13],'雨':[8,8],'青':[8,8],'保':[9,9],'信':[9,9],'前':[9,9],'南':[9,9],'厚':[9,9],'城':[9,10],'垣':[9,9],'屋':[9,9],'峠':[9,9],'彦':[9,9],'後':[9,9],'政':[9,9],'星':[9,9],'春':[9,9],'柳':[9,9],'柏':[9,9],'柿':[9,9],'泉':[9,9],'津':[9,10],'浅':[9,12],'炭':[9,9],'畑':[9,9],'狩':[9,10],'皆':[9,9],'相':[9,9],'砂':[9,9],'研':[9,9],'神':[9,10],'秋':[9,9],'茶':[9,12],'草':[9,12],'荒':[9,12],'荘':[9,13],'要':[9,9],'重':[9,9],'風':[9,9],'飛':[9,9],'首':[9,9],'香':[9,9],'倉':[10,10],'原':[10,10],'夏':[10,10],'宮':[10,10],'家':[10,10],'島':[10,10],'峰':[10,10],'峯':[10,10],'庭':[10,10],'恩':[10,10],'恵':[10,12],'敏':[10,11],'料':[10,10],'時':[10,10],'柴':[10,10],'栗':[10,10],'根':[10,10],'格':[10,10],'桃':[10,10],'桐':[10,10],'桑':[10,10],'梅':[10,10],'桜':[10,21],'桂':[10,10],'浜':[10,18],'浦':[10,11],'浪':[10,11],'海':[9,10],'消':[10,11],'畔':[10,10],'留':[10,10],'益':[10,10],'真':[10,10],'竜':[10,16],'翁':[10,10],'能':[10,12],'荻':[10,13],'荷':[10,13],'袖':[10,11],'通':[10,14],'郡':[10,14],'酒':[10,11],'釜':[10,10],'釘':[10,10],'針':[10,10],'陣':[10,15],'院':[10,15],'馬':[10,10],'高':[10,10],'鬼':[10,10],'亀':[11,16],'堀':[11,11],'堂':[11,11],'宿':[11,11],'崎':[11,11],'常':[11,11],'康':[11,11],'張':[11,11],'強':[11,11],'斎':[11,17],'梓':[11,11],'梶':[11,11],'梨':[11,11],'深':[11,12],'清':[11,12],'渋':[11,16],'猪':[11,12],'猫':[11,12],'理':[11,11],'盛':[11,12],'章':[11,11],'笹':[11,11],'笠':[11,11],'第':[11,11],'粕':[11,11],'細':[11,11],'紺':[11,11],'船':[11,11],'菅':[11,14],'菊':[11,14],'菜':[11,14],'菱':[11,14],'袋':[11,11],'進':[11,15],'部':[11,15],'都':[11,16],'郷':[11,16],'野':[11,11],'釣':[11,11],'陸':[11,16],'雪':[11,11],'魚':[11,11],'鳥':[11,11],'鹿':[11,11],'麻':[11,11],'黒':[11,12],'勝':[12,12],'博':[12,12],'喜':[12,12],'塚':[12,13],'堤':[12,12],'富':[12,12],'寒':[12,12],'嶋':[12,14],'幅':[12,12],'晴':[12,12],'曽':[11,12],'曾':[12,12],'朝':[12,12],'森':[12,12],'植':[12,12],'椎':[12,12],'渡':[12,13],'港':[12,13],'湖':[12,13],'湯':[12,13],'無':[12,12],'番':[12,12],'筋':[12,12],'筒':[12,12],'結':[12,12],'絵':[12,19],'落':[12,15],'葉':[12,15],'葛':[12,15],'萩':[12,15],'萱':[12,15],'越':[12,12],'道':[12,16],'達':[12,16],'運':[12,16],'遊':[12,16],'間':[12,12],'開':[12,12],'陽':[12,17],'隅':[12,17],'雲':[12,12],'須':[12,12],'飯':[12,12],'奥':[12,13],'寛':[13,15],'愛':[13,13],'新':[13,13],'椿':[13,13],'楠':[13,13],'楢':[13,13],'源':[13,14],'滝':[13,20],'照':[13,13],'猿':[13,14],'福':[13,14],'蒔':[13,16],'蓮':[13,20],'蜂':[13,13],'豊':[13,18],'遠':[13,17],'鈴':[13,13],'鉄':[13,21],'塩':[13,24],'増':[14,15],'徳':[14,15],'槙':[14,14],'槇':[14,14],'榎':[14,14],'榊':[14,14],'熊':[14,14],'窪':[14,14],'種':[14,14],'稲':[14,15],'綾':[14,14],'綿':[14,14],'網':[14,14],'緒':[14,14],'関':[14,19],'隠':[14,22],'銀':[14,14],'銅':[14,14],'鳴':[14,14],'齊':[14,14],'影':[15,15],'横':[15,15],'潮':[15,16],'澄':[15,16],'穂':[15,15],'箱':[15,15],'線':[15,15],'蝶':[15,15],'輪':[15,15],'駒':[15,15],'橋':[16,16],'機':[16,16],'澤':[16,17],'樫':[16,16],'橘':[16,16],'頭':[16,16],'館':[16,16],'鮎':[16,16],'龍':[16,16],'磯':[17,17],'篠':[17,17],'鍋':[17,17],'鍵':[17,17],'邊':[17,22],'齋':[17,17],'藤':[18,21],'藍':[18,21],'織':[18,18],'鎌':[18,18],'鯉':[18,18],'瀬':[19,20],'櫻':[21,21],'鶴':[21,21]};
+const SURNAME_DICT={
+'一':[1,1],'乙':[1,1],'二':[2,2],'十':[2,2],'八':[2,2],'入':[2,2],'九':[2,2],'力':[2,2],'三':[3,3],'上':[3,3],
+'下':[3,3],'丸':[3,3],'久':[3,3],'千':[3,3],'口':[3,3],'土':[3,3],'大':[3,3],'小':[3,3],'山':[3,3],'川':[3,3],
+'工':[3,3],'子':[3,3],'中':[4,4],'井':[4,4],'今':[4,4],'内':[4,4],'太':[4,4],'天':[4,4],'日':[4,4],'月':[4,4],
+'木':[4,4],'水':[4,4],'火':[4,4],'片':[4,4],'王':[4,4],'文':[4,4],'方':[4,4],'戸':[4,4],'手':[4,4],'毛':[4,4],
+'氏':[4,4],'比':[4,4],'犬':[4,4],'五':[4,4],'元':[4,4],'仁':[4,4],'友':[4,4],'世':[5,5],'主':[5,5],'以':[5,5],
+'加':[5,5],'北':[5,5],'古':[5,5],'右':[5,5],'左':[5,5],'市':[5,5],'平':[5,5],'広':[5,15],'本':[5,5],'正':[5,5],
+'民':[5,5],'永':[5,5],'玄':[5,5],'玉':[5,5],'生':[5,5],'田':[5,5],'由':[5,5],'甲':[5,5],'申':[5,5],'白':[5,5],
+'目':[5,5],'矢':[5,5],'石':[5,5],'立':[5,5],'穴':[5,5],'辺':[5,22],'伊':[6,6],'伏':[6,6],'光':[6,6],'吉':[6,6],
+'同':[6,6],'向':[6,6],'地':[6,6],'多':[6,6],'宇':[6,6],'守':[6,6],'安':[6,6],'寺':[6,6],'年':[6,6],'庄':[6,6],
+'成':[6,7],'早':[6,6],'有':[6,6],'朱':[6,6],'江':[6,7],'池':[6,7],'百':[6,6],'竹':[6,6],'米':[6,6],'糸':[6,6],
+'羽':[6,6],'老':[6,6],'耳':[6,6],'色':[6,6],'行':[6,6],'衣':[6,6],'西':[6,6],'辻':[6,10],'佐':[7,7],'住':[7,7],
+'余':[7,7],'作':[7,7],'利':[7,7],'坂':[7,7],'均':[7,7],'尾':[7,7],'志':[7,7],'我':[7,7],'折':[7,7],'杉':[7,7],
+'村':[7,7],'李':[7,7],'沢':[7,17],'男':[7,7],'町':[7,7],'良':[7,7],'花':[7,10],'芳':[7,10],'芹':[7,10],'見':[7,7],
+'角':[7,7],'言':[7,7],'谷':[7,7],'豆':[7,7],'貝':[7,7],'赤':[7,7],'走':[7,7],'足':[7,7],'車':[7,7],'辛':[7,7],
+'辰':[7,7],'近':[7,11],'那':[7,11],'邦':[7,11],'里':[7,7],'阪':[7,12],'麦':[7,11],'並':[8,8],'京':[8,8],'児':[8,8],
+'和':[8,8],'周':[8,8],'坪':[8,8],'夜':[8,8],'定':[8,8],'実':[8,14],'宝':[8,20],'岡':[8,8],'岩':[8,8],'岸':[8,8],
+'幸':[8,8],'府':[8,8],'延':[8,8],'忠':[8,8],'所':[8,8],'明':[8,8],'服':[8,8],'東':[8,8],'松':[8,8],'板':[8,8],
+'林':[8,8],'枝':[8,8],'武':[8,8],'歩':[8,7],'河':[8,9],'油':[8,9],'治':[8,9],'沼':[8,9],'法':[8,9],'波':[8,9],
+'牧':[8,8],'物':[8,8],'直':[8,8],'的':[8,8],'知':[8,8],'空':[8,8],'者':[8,9],'若':[8,11],'苦':[8,11],'茂':[8,11],
+'苗':[8,11],'英':[8,11],'虎':[8,8],'表':[8,8],'迫':[8,12],'金':[8,8],'長':[8,8],'門':[8,8],'阿':[8,13],'雨':[8,8],
+'青':[8,8],'保':[9,9],'信':[9,9],'前':[9,9],'南':[9,9],'厚':[9,9],'城':[9,10],'垣':[9,9],'屋':[9,9],'峠':[9,9],
+'彦':[9,9],'後':[9,9],'政':[9,9],'星':[9,9],'春':[9,9],'柳':[9,9],'柏':[9,9],'柿':[9,9],'泉':[9,9],'津':[9,10],
+'浅':[9,12],'炭':[9,9],'畑':[9,9],'狩':[9,10],'皆':[9,9],'相':[9,9],'砂':[9,9],'研':[9,9],'神':[9,10],'秋':[9,9],
+'茶':[9,12],'草':[9,12],'荒':[9,12],'荘':[9,13],'要':[9,9],'重':[9,9],'風':[9,9],'飛':[9,9],'首':[9,9],'香':[9,9],
+'倉':[10,10],'原':[10,10],'夏':[10,10],'宮':[10,10],'家':[10,10],'島':[10,10],'峰':[10,10],'峯':[10,10],'庭':[10,10],'恩':[10,10],
+'恵':[10,12],'敏':[10,11],'料':[10,10],'時':[10,10],'柴':[10,10],'栗':[10,10],'根':[10,10],'格':[10,10],'桃':[10,10],'桐':[10,10],
+'桑':[10,10],'梅':[10,10],'桜':[10,21],'桂':[10,10],'浜':[10,18],'浦':[10,11],'浪':[10,11],'海':[9,10],'消':[10,11],'畔':[10,10],
+'留':[10,10],'益':[10,10],'真':[10,10],'竜':[10,16],'翁':[10,10],'能':[10,12],'荻':[10,13],'荷':[10,13],'袖':[10,11],'通':[10,14],
+'郡':[10,14],'酒':[10,11],'釜':[10,10],'釘':[10,10],'針':[10,10],'陣':[10,15],'院':[10,15],'馬':[10,10],'高':[10,10],'鬼':[10,10],
+'亀':[11,16],'堀':[11,11],'堂':[11,11],'宿':[11,11],'崎':[11,11],'常':[11,11],'康':[11,11],'張':[11,11],'強':[11,11],'斎':[11,17],
+'梓':[11,11],'梶':[11,11],'梨':[11,11],'深':[11,12],'清':[11,12],'渋':[11,16],'猪':[11,12],'猫':[11,12],'理':[11,11],'盛':[11,12],
+'章':[11,11],'笹':[11,11],'笠':[11,11],'第':[11,11],'粕':[11,11],'細':[11,11],'紺':[11,11],'船':[11,11],'菅':[11,14],'菊':[11,14],
+'菜':[11,14],'菱':[11,14],'袋':[11,11],'進':[11,15],'部':[11,15],'都':[11,16],'郷':[11,16],'野':[11,11],'釣':[11,11],'陸':[11,16],
+'雪':[11,11],'魚':[11,11],'鳥':[11,11],'鹿':[11,11],'麻':[11,11],'黒':[11,12],'勝':[12,12],'博':[12,12],'喜':[12,12],'塚':[12,13],
+'堤':[12,12],'富':[12,12],'寒':[12,12],'嶋':[12,14],'幅':[12,12],'晴':[12,12],'曽':[11,12],'曾':[12,12],'朝':[12,12],'森':[12,12],
+'植':[12,12],'椎':[12,12],'渡':[12,13],'港':[12,13],'湖':[12,13],'湯':[12,13],'無':[12,12],'番':[12,12],'筋':[12,12],'筒':[12,12],
+'結':[12,12],'絵':[12,19],'落':[12,15],'葉':[12,15],'葛':[12,15],'萩':[12,15],'萱':[12,15],'越':[12,12],'道':[12,16],'達':[12,16],
+'運':[12,16],'遊':[12,16],'間':[12,12],'開':[12,12],'陽':[12,17],'隅':[12,17],'雲':[12,12],'須':[12,12],'飯':[12,12],'奥':[12,13],
+'寛':[13,15],'愛':[13,13],'新':[13,13],'椿':[13,13],'楠':[13,13],'楢':[13,13],'源':[13,14],'滝':[13,20],'照':[13,13],'猿':[13,14],
+'福':[13,14],'蒔':[13,16],'蓮':[13,20],'蜂':[13,13],'豊':[13,18],'遠':[13,17],'鈴':[13,13],'鉄':[13,21],'塩':[13,24],'増':[14,15],
+'徳':[14,15],'槙':[14,14],'槇':[14,14],'榎':[14,14],'榊':[14,14],'熊':[14,14],'窪':[14,14],'種':[14,14],'稲':[14,15],'綾':[14,14],
+'綿':[14,14],'網':[14,14],'緒':[14,14],'関':[14,19],'隠':[14,22],'銀':[14,14],'銅':[14,14],'鳴':[14,14],'齊':[14,14],'影':[15,15],
+'横':[15,15],'潮':[15,16],'澄':[15,16],'穂':[15,15],'箱':[15,15],'線':[15,15],'蝶':[15,15],'輪':[15,15],'駒':[15,15],'橋':[16,16],
+'機':[16,16],'澤':[16,17],'樫':[16,16],'橘':[16,16],'頭':[16,16],'館':[16,16],'鮎':[16,16],'龍':[16,16],'磯':[17,17],'篠':[17,17],
+'鍋':[17,17],'鍵':[17,17],'邊':[17,22],'齋':[17,17],'藤':[18,21],'藍':[18,21],'織':[18,18],'鎌':[18,18],'鯉':[18,18],'瀬':[19,20],
+'櫻':[21,21],'鶴':[21,21]
+};
 const BASE_GOOD_NUMBERS=[1,3,5,6,7,8,11,13,15,16,17,18,21,23,24,25,29,31,32,33,35,37,38,39,41,45,47,48,52,57,58,61,63,65,67,68,71,73,75,81];
 function createDefaultLuckTable(){const t={};for(let i=1;i<=81;i++){const g=BASE_GOOD_NUMBERS.includes(i);t[i]={tora:g,biz:g,shiawase:g}}return t}
 let luckTable=JSON.parse(localStorage.getItem('naming_luck_table_v1'))||createDefaultLuckTable();
@@ -306,4 +353,332 @@ const DEFAULT_KANJI_DB=[
 {char:'豊',newS:13,oldS:18,sym:true,ng:false,read:'ゆたか・ほう',meaning:'豊かな心・恵み（新13/旧18）'},
 {char:'蒼',newS:13,oldS:16,sym:false,ng:false,read:'あおい・そう',meaning:'爽やか・生命力（草冠：新13/旧16）'},
 {char:'蓮',newS:13,oldS:20,sym:false,ng:false,read:'れん・はす',meaning:'清らか・凛とした美しさ（草冠+しんにょう：新13/旧20）'},
-{char:'暖',newS:13,oldS:13,sym:false,ng
+{char:'暖',newS:13,oldS:13,sym:false,ng:false,read:'だん・のん・はる',meaning:'温もり・優しさ'},
+{char:'颯',newS:14,oldS:14,sym:false,ng:false,read:'はやて・そう',meaning:'爽やか・凛々しい'},
+{char:'碧',newS:14,oldS:14,sym:false,ng:false,read:'あお・みどり',meaning:'美しい宝石・清らか'},
+{char:'綾',newS:14,oldS:14,sym:false,ng:false,read:'あや・りょう',meaning:'繊細な美しさ・彩り'},
+{char:'舞',newS:15,oldS:15,sym:false,ng:false,read:'まい・ぶ',meaning:'優美・華やか'},
+{char:'輝',newS:15,oldS:15,sym:false,ng:false,read:'ひかる・き',meaning:'光り輝く・才能'},
+{char:'凛',newS:15,oldS:15,sym:false,ng:false,read:'りん',meaning:'凛々しい・芯の強さ'},
+{char:'穂',newS:15,oldS:15,sym:false,ng:false,read:'ほ・すい',meaning:'実り・豊かさ'},
+{char:'慶',newS:15,oldS:15,sym:false,ng:false,read:'けい・よし',meaning:'喜び・祝福'},
+{char:'澄',newS:15,oldS:16,sym:false,ng:false,read:'すみ・ちょう',meaning:'澄み切った心（さんずい：新15/旧16）'},
+{char:'樹',newS:16,oldS:16,sym:false,ng:false,read:'いつき・じゅ',meaning:'大樹のように大きく育つ'},
+{char:'龍',newS:16,oldS:16,sym:false,ng:false,read:'りゅう・たつ',meaning:'飛躍・力強さ'},
+{char:'優',newS:17,oldS:17,sym:false,ng:false,read:'ゆう・すぐる',meaning:'優しさ・優れた才能'},
+{char:'環',newS:17,oldS:18,sym:false,ng:false,read:'たまき・かん',meaning:'調和・ご縁の輪（王偏：新17/旧18）'},
+{char:'織',newS:18,oldS:18,sym:false,ng:false,read:'おり・しき',meaning:'美しい人生を織りなす'}
+];
+let kanjiDB=JSON.parse(localStorage.getItem('naming_kanji_db_v1'))||DEFAULT_KANJI_DB;
+let savedCandidates=JSON.parse(localStorage.getItem('naming_saved_list_v1'))||[];
+let currentSelectedPattern=null;
+  let pickedKanji=[];
+function getElement(n){
+  const d=n%10;
+  if(d===1||d===2)return'木';
+  if(d===3||d===4)return'火';
+  if(d===5||d===6)return'土';
+  if(d===7||d===8)return'金';
+  return'水';
+}
+function judgeSansai(ten,jin,chi){
+  const e1=getElement(ten),e2=getElement(jin),e3=getElement(chi);
+  const combo=`${e1}・${e2}・${e3}`;
+  const good=new Set(['木・木','木・火','木・水','火・火','火・土','火・木','土・土','土・金','土・火','金・金','金・水','金・土','水・水','水・木','水・金']);
+  const p1=good.has(`${e1}・${e2}`),p2=good.has(`${e2}・${e3}`);
+  if(p1&&p2)return{combo,rank:'大吉',isGood:true};
+  if(p1||p2)return{combo,rank:'吉',isGood:true};
+  return{combo,rank:'注意',isGood:false};
+}
+function onSurnameCharInput(idx){
+  const ch=document.getElementById(`sChar${idx}`).value.trim();
+  if(ch&&SURNAME_DICT[ch]){
+    document.getElementById(`sNew${idx}`).value=SURNAME_DICT[ch][0];
+    document.getElementById(`sOld${idx}`).value=SURNAME_DICT[ch][1];
+  }else if(!ch){
+    document.getElementById(`sNew${idx}`).value=0;
+    document.getElementById(`sOld${idx}`).value=0;
+  }
+  updateSurnameStatus();
+}
+function getSurnameData(){
+  const chars=[],newArr=[],oldArr=[];
+  for(let i=0;i<3;i++){
+    const c=document.getElementById(`sChar${i}`).value.trim();
+    const n=parseInt(document.getElementById(`sNew${i}`).value,10)||0;
+    const o=parseInt(document.getElementById(`sOld${i}`).value,10)||0;
+    if(n>0||o>0){
+      chars.push(c||`(${i+1}字)`);
+      newArr.push(n>0?n:o);
+      oldArr.push(o>0?o:n);
+    }
+  }
+  return{chars,newArr,oldArr};
+}
+function updateSurnameStatus(){
+  const{chars,newArr,oldArr}=getSurnameData();
+  const box=document.getElementById('surnameStatus');
+  if(newArr.length===0){box.textContent='苗字の画数を1文字以上入力してください。';return}
+  const sumNew=newArr.reduce((a,b)=>a+b,0);
+  const sumOld=oldArr.reduce((a,b)=>a+b,0);
+  const note=newArr.length===1?'1文字苗字のため霊数(+1)を天格・外格に自動適用':`${newArr.length}文字苗字・霊数なし`;
+  box.textContent=`苗字「${chars.join('')}」：新字体合計 ${sumNew}画 / 旧字体合計 ${sumOld}画（${note}）`;
+}
+const GIRL_AVOID=new Set([21,23,29,33,39]);
+function isGoodStroke(num,sites,gender){
+  if(num<1||num>81)return false;
+  if(gender==='girl'&&GIRL_AVOID.has(num))return false;
+  const e=luckTable[num];
+  if(!e)return false;
+  if(sites.tora&&!e.tora)return false;
+  if(sites.biz&&!e.biz)return false;
+  if(sites.shiawase&&!e.shiawase)return false;
+  return true;
+}
+function getAvailableKanjiForStroke(stroke,mode,filterNg,filterSym){
+  return kanjiDB.filter(k=>{
+    if(filterNg&&k.ng)return false;
+    if(filterSym&&!k.sym)return false;
+    if(mode==='strict')return k.newS===stroke&&k.oldS===stroke;
+    if(mode==='old')return k.oldS===stroke;
+    return k.newS===stroke;
+  });
+}
+function calculatePatterns(){
+  updateSurnameStatus();
+  const{newArr,oldArr}=getSurnameData();
+  if(newArr.length===0){alert('苗字の画数を入力してください。');return}
+  const useLen2=document.getElementById('len2').checked;
+  const useLen3=document.getElementById('len3').checked;
+  if(!useLen2&&!useLen3){alert('「2文字名」または「3文字名」にチェックを入れてください。');return}
+  const minS=Math.max(1,parseInt(document.getElementById('minStroke').value,10)||1);
+  const maxS=Math.min(25,parseInt(document.getElementById('maxStroke').value,10)||16);
+  const mode=document.querySelector('input[name="countMode"]:checked').value;
+  const sites={
+    tora:document.getElementById('siteTora').checked,
+    biz:document.getElementById('siteBiz').checked,
+    shiawase:document.getElementById('siteShiawase').checked
+  };
+  if(!sites.tora&&!sites.biz&&!sites.shiawase){alert('判定サイトを1つ以上選択してください。');return}
+  const filterSansai=document.getElementById('filterSansai').checked;
+  const filterNg=document.getElementById('filterNg').checked;
+  const filterSym=document.getElementById('filterSym').checked;
+  const gender=document.getElementById('genderSelect').value;
+  const sArr=(mode==='new')?newArr:oldArr;
+  const isOne=(sArr.length===1);
+  const surnameSum=sArr.reduce((a,b)=>a+b,0);
+  const lastS=sArr[sArr.length-1];
+  const tenkaku=isOne?surnameSum+1:surnameSum;
+  const validS=[];
+  for(let s=minS;s<=maxS;s++){
+    if(filterSym&&getAvailableKanjiForStroke(s,mode,filterNg,true).length===0)continue;
+    validS.push(s);
+  }
+  const results=[];
+  if(useLen2){
+    for(const n1 of validS){
+      for(const n2 of validS){
+        const jinkaku=lastS+n1,chikaku=n1+n2,soukaku=surnameSum+n1+n2;
+        const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
+        if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
+          const sansai=judgeSansai(tenkaku,jinkaku,chikaku);
+          if(filterSansai&&!sansai.isGood)continue;
+          results.push({len:2,strokes:[n1,n2],tenkaku,jinkaku,chikaku,gaikaku,soukaku,sansai});
+        }
+      }
+    }
+  }
+  if(useLen3){
+    for(const n1 of validS){
+      for(const n2 of validS){
+        for(const n3 of validS){
+          const jinkaku=lastS+n1,chikaku=n1+n2+n3,soukaku=surnameSum+n1+n2+n3;
+          const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
+          if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
+            const sansai=judgeSansai(tenkaku,jinkaku,chikaku);
+            if(filterSansai&&!sansai.isGood)continue;
+            results.push({len:3,strokes:[n1,n2,n3],tenkaku,jinkaku,chikaku,gaikaku,soukaku,sansai});
+          }
+        }
+      }
+    }
+  }
+  renderPatternTable(results,mode,filterNg,filterSym);
+}
+function renderPatternTable(results,mode,filterNg,filterSym){
+  const tbody=document.getElementById('patternTableBody');
+  const badge=document.getElementById('patternCountBadge');
+  badge.textContent=`${results.length}件`;
+  if(results.length===0){
+    tbody.innerHTML='<tr><td colspan="7" style="padding:20px;color:var(--danger);">条件を満たす画数パターンが見つかりませんでした。</td></tr>';
+    return;
+  }
+  results.sort((a,b)=>{
+    if(a.len!==b.len)return a.len-b.len;
+    if(a.sansai.rank==='大吉'&&b.sansai.rank!=='大吉')return-1;
+    if(a.sansai.rank!=='大吉'&&b.sansai.rank==='大吉')return 1;
+    return a.soukaku-b.soukaku;
+  });
+  tbody.innerHTML='';
+  results.forEach((item,idx)=>{
+    const tr=document.createElement('tr');
+    const sb=item.sansai.isGood?`<span class="badge badge-good">${item.sansai.combo} (${item.sansai.rank})</span>`:`<span class="badge badge-warn">${item.sansai.combo}</span>`;
+    tr.innerHTML=`<td><span class="badge badge-neutral">${item.len}文字</span></td><td><strong>${item.strokes.join('画＋')}画</strong></td><td>${item.jinkaku}画</td><td>${item.chikaku}画</td><td>${item.gaikaku}画</td><td><strong>${item.soukaku}画</strong></td><td>${sb}</td>`;
+    tr.onclick=()=>{
+      document.querySelectorAll('#patternTableBody tr').forEach(r=>r.classList.remove('selected'));
+      tr.classList.add('selected');
+      selectPatternForKanji(item,mode,filterNg,filterSym);
+    };
+    tbody.appendChild(tr);
+    if(idx===0)tr.click();
+  });
+}
+function selectPatternForKanji(pattern,mode,filterNg,filterSym){
+  currentSelectedPattern=pattern;
+  pickedKanji=new Array(pattern.len).fill(null);
+  document.getElementById('selectedPatternLabel').textContent=`選択中：${pattern.strokes.join('画＋')}画（総格 ${pattern.soukaku}画）`;
+  const container=document.getElementById('kanjiColumns');
+  container.innerHTML='';
+  pattern.strokes.forEach((stroke,posIdx)=>{
+    const cands=getAvailableKanjiForStroke(stroke,mode,filterNg,filterSym);
+    const col=document.createElement('div');
+    col.className='kanji-col';
+    col.innerHTML=`<div class="kanji-col-header"><span>${posIdx+1}文字目（${stroke}画）</span><span style="font-size:.74rem;color:var(--muted);">${cands.length}字</span></div><div class="kanji-list" id="klist-${posIdx}"></div>`;
+    container.appendChild(col);
+    const listEl=col.querySelector(`#klist-${posIdx}`);
+    if(cands.length===0){
+      listEl.innerHTML='<div style="font-size:.75rem;color:var(--muted);padding:6px;">辞書に未登録です。「③ 吉数・漢字辞書設定」から追加できます。</div>';
+    }else{
+      cands.forEach(k=>{
+        const chip=document.createElement('div');
+        chip.className='kanji-chip';
+        const symM=k.sym?'◈':'';
+        const diffM=(k.newS!==k.oldS)?`新${k.newS}/旧${k.oldS}`:`${k.newS}画`;
+        chip.innerHTML=`<span class="k-char">${k.char}</span><span class="k-meta">${symM}${diffM}</span>`;
+        chip.title=`${k.char}（${k.read}）：${k.meaning}`;
+        chip.onclick=()=>{
+          listEl.querySelectorAll('.kanji-chip').forEach(c=>c.classList.remove('picked'));
+          chip.classList.add('picked');
+          pickedKanji[posIdx]=k;
+          updatePreviewBox();
+        };
+        listEl.appendChild(chip);
+      });
+    }
+  });
+  updatePreviewBox();
+}
+function updatePreviewBox(){
+  const box=document.getElementById('previewBox');
+  if(!currentSelectedPattern){box.style.display='none';return}
+  box.style.display='flex';
+  const{chars}=getSurnameData(),surnameStr=chars.join('');
+  const givenStr=pickedKanji.map((k,idx)=>k?k.char:`(${currentSelectedPattern.strokes[idx]}画)`).join('');
+  document.getElementById('previewNameText').textContent=`${surnameStr} ${givenStr}`;
+  const p=currentSelectedPattern;
+  document.getElementById('previewDetailText').textContent=`天格:${p.tenkaku}画 / 人格:${p.jinkaku}画(吉) / 地格:${p.chikaku}画(吉) / 外格:${p.gaikaku}画(吉) / 総格:${p.soukaku}画(吉) ｜ 三才:${p.sansai.combo}(${p.sansai.rank})`;
+}
+function saveCurrentCandidate(){
+  if(!currentSelectedPattern)return;
+  const{chars}=getSurnameData(),surnameStr=chars.join('');
+  const givenStr=pickedKanji.map((k,idx)=>k?k.char:`〇(${currentSelectedPattern.strokes[idx]}画)`).join('');
+  const readings=pickedKanji.filter(Boolean).map(k=>`${k.char}：${k.read}（${k.meaning}）`);
+  savedCandidates.push({fullName:`${surnameStr} ${givenStr}`,pattern:currentSelectedPattern,readings});
+  localStorage.setItem('naming_saved_list_v1',JSON.stringify(savedCandidates));
+  refreshSavedReport();
+  alert(`「${surnameStr} ${givenStr}」を提案リストに追加しました！`);
+}
+function refreshSavedReport(){
+  document.getElementById('savedCount').textContent=savedCandidates.length;
+  const out=document.getElementById('reportOutput');
+  if(savedCandidates.length===0){out.value='';return}
+  const lines=[
+    '【お名前候補 鑑定レポート】',
+    '選択いただいた条件・流派基準にて、五格（人格・地格・外格・総格）すべてが吉数となるお名前候補を厳選いたしました。',
+    '----------------------------------------'
+  ];
+  savedCandidates.forEach((item,idx)=>{
+    const p=item.pattern;
+    lines.push(`\n■ 候補${idx+1}：${item.fullName}`);
+    lines.push(`・画数構成：${p.strokes.join('画 ＋ ')}画`);
+    lines.push(`・五格判定：天格 ${p.tenkaku}画 / 人格 ${p.jinkaku}画【吉】 / 地格 ${p.chikaku}画【吉】 / 外格 ${p.gaikaku}画【吉】 / 総格 ${p.soukaku}画【吉】`);
+    lines.push(`・三才配置（五行）：${p.sansai.combo}（${p.sansai.rank}）`);
+    if(item.readings.length>0){
+      lines.push('・漢字の読みと意味：');
+      item.readings.forEach(r=>lines.push(`  - ${r}`));
+    }
+  });
+  lines.push('\n----------------------------------------');
+  out.value=lines.join('\n');
+}
+function clearSavedList(){
+  if(!confirm('提案リストをすべて消去しますか？'))return;
+  savedCandidates=[];
+  localStorage.removeItem('naming_saved_list_v1');
+  refreshSavedReport();
+}
+function copyReportText(){
+  const out=document.getElementById('reportOutput');
+  if(!out.value)return;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(out.value).then(()=>alert('提案テキストをコピーしました！')).catch(()=>{
+      out.select();
+      document.execCommand('copy');
+      alert('提案テキストをコピーしました！');
+    });
+  }else{
+    out.select();
+    document.execCommand('copy');
+    alert('提案テキストをコピーしました！');
+  }
+}
+function addCustomKanji(){
+  const char=document.getElementById('addKChar').value.trim();
+  const read=document.getElementById('addKRead').value.trim()||'未設定';
+  const newS=parseInt(document.getElementById('addKNew').value,10);
+  const oldS=parseInt(document.getElementById('addKOld').value,10);
+  const meaning=document.getElementById('addKMeaning').value.trim()||'良い意味';
+  const sym=document.getElementById('addKSym').checked;
+  const ng=document.getElementById('addKNg').checked;
+  if(!char||!newS||!oldS){alert('漢字・新字体画数・旧字体画数を入力してください。');return}
+  kanjiDB.unshift({char,newS,oldS,sym,ng,read,meaning});
+  localStorage.setItem('naming_kanji_db_v1',JSON.stringify(kanjiDB));
+  document.getElementById('addKChar').value='';
+  document.getElementById('addKRead').value='';
+  document.getElementById('addKMeaning').value='';
+  alert(`「${char}（新${newS}画 / 旧${oldS}画）」を辞書に登録しました！`);
+}
+function renderLuckGrid(){
+  const grid=document.getElementById('luckGrid');
+  grid.innerHTML='';
+  for(let i=1;i<=81;i++){
+    const st=luckTable[i];
+    const cell=document.createElement('div');
+    cell.className='luck-cell';
+    cell.innerHTML=`<strong>${i}画</strong><div class="luck-toggles"><button class="luck-btn ${st.tora?'on':''}" onclick="toggleLuck(${i},'tora')">虎</button><button class="luck-btn ${st.biz?'on':''}" onclick="toggleLuck(${i},'biz')">biz</button><button class="luck-btn ${st.shiawase?'on':''}" onclick="toggleLuck(${i},'shiawase')">幸</button></div>`;
+    grid.appendChild(cell);
+  }
+}
+function toggleLuck(num,site){
+  luckTable[num][site]=!luckTable[num][site];
+  localStorage.setItem('naming_luck_table_v1',JSON.stringify(luckTable));
+  renderLuckGrid();
+}
+function resetLuckData(){
+  if(!confirm('吉数判定テーブルを初期状態に戻しますか？'))return;
+  luckTable=createDefaultLuckTable();
+  localStorage.setItem('naming_luck_table_v1',JSON.stringify(luckTable));
+  renderLuckGrid();
+}
+function switchTab(tabName,btn){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`tab-${tabName}`).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+updateSurnameStatus();
+renderLuckGrid();
+refreshSavedReport();
+</script>
+</body>
+</html>
