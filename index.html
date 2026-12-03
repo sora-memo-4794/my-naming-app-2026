@@ -1,4 +1,4 @@
-　<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -373,6 +373,7 @@ let kanjiDB=JSON.parse(localStorage.getItem('naming_kanji_db_v1'))||DEFAULT_KANJ
 let savedCandidates=JSON.parse(localStorage.getItem('naming_saved_list_v1'))||[];
 let currentSelectedPattern=null;
   let pickedKanji=[];
+const SUPER_GOOD_NUMBERS=new Set([1,3,5,6,11,13,15,16,21,23,24,31,32,33,35,37,41,45,47,48,52]);
 function getElement(n){
   const d=n%10;
   if(d===1||d===2)return'木';
@@ -389,6 +390,20 @@ function judgeSansai(ten,jin,chi){
   if(p1&&p2)return{combo,rank:'大吉',isGood:true};
   if(p1||p2)return{combo,rank:'吉',isGood:true};
   return{combo,rank:'注意',isGood:false};
+}
+function calcPriorityScore(item,strokeHasKanji){
+  let score=0;
+  if(item.sansai.rank==='大吉')score+=40;
+  else if(item.sansai.rank==='吉')score+=20;
+  if(SUPER_GOOD_NUMBERS.has(item.jinkaku))score+=10;
+  if(SUPER_GOOD_NUMBERS.has(item.chikaku))score+=10;
+  if(SUPER_GOOD_NUMBERS.has(item.gaikaku))score+=10;
+  if(SUPER_GOOD_NUMBERS.has(item.soukaku))score+=10;
+  if(item.soukaku<=58)score+=15;
+  if(item.soukaku>=15&&item.soukaku<=48)score+=5;
+  if(item.strokes.every(s=>strokeHasKanji.has(s)))score+=10;
+  if(item.strokes.every(s=>s>=3&&s<=16))score+=5;
+  return score;
 }
 function onSurnameCharInput(idx){
   const ch=document.getElementById(`sChar${idx}`).value.trim();
@@ -470,8 +485,11 @@ function calculatePatterns(){
   const lastS=sArr[sArr.length-1];
   const tenkaku=isOne?surnameSum+1:surnameSum;
   const validS=[];
+  const strokeHasKanji=new Set();
   for(let s=minS;s<=maxS;s++){
-    if(filterSym&&getAvailableKanjiForStroke(s,mode,filterNg,true).length===0)continue;
+    const cnt=getAvailableKanjiForStroke(s,mode,filterNg,filterSym).length;
+    if(filterSym&&cnt===0)continue;
+    if(cnt>0)strokeHasKanji.add(s);
     validS.push(s);
   }
   const results=[];
@@ -483,7 +501,9 @@ function calculatePatterns(){
         if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
           const sansai=judgeSansai(tenkaku,jinkaku,chikaku);
           if(filterSansai&&!sansai.isGood)continue;
-          results.push({len:2,strokes:[n1,n2],tenkaku,jinkaku,chikaku,gaikaku,soukaku,sansai});
+          const item={len:2,strokes:[n1,n2],tenkaku,jinkaku,chikaku,gaikaku,soukaku,sansai};
+          item.score=calcPriorityScore(item,strokeHasKanji);
+          results.push(item);
         }
       }
     }
@@ -497,7 +517,9 @@ function calculatePatterns(){
           if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
             const sansai=judgeSansai(tenkaku,jinkaku,chikaku);
             if(filterSansai&&!sansai.isGood)continue;
-            results.push({len:3,strokes:[n1,n2,n3],tenkaku,jinkaku,chikaku,gaikaku,soukaku,sansai});
+            const item={len:3,strokes:[n1,n2,n3],tenkaku,jinkaku,chikaku,gaikaku,soukaku,sansai};
+            item.score=calcPriorityScore(item,strokeHasKanji);
+            results.push(item);
           }
         }
       }
@@ -508,22 +530,30 @@ function calculatePatterns(){
 function renderPatternTable(results,mode,filterNg,filterSym){
   const tbody=document.getElementById('patternTableBody');
   const badge=document.getElementById('patternCountBadge');
-  badge.textContent=`${results.length}件`;
+  const note=document.getElementById('calcRuleNote');
   if(results.length===0){
+    badge.textContent='0件';
     tbody.innerHTML='<tr><td colspan="7" style="padding:20px;color:var(--danger);">条件を満たす画数パターンが見つかりませんでした。</td></tr>';
     return;
   }
   results.sort((a,b)=>{
-    if(a.len!==b.len)return a.len-b.len;
-    if(a.sansai.rank==='大吉'&&b.sansai.rank!=='大吉')return-1;
-    if(a.sansai.rank!=='大吉'&&b.sansai.rank==='大吉')return 1;
-    return a.soukaku-b.soukaku;
+    if(b.score!==a.score)return b.score-a.score;
+    if(a.strokes[0]!==b.strokes[0])return a.strokes[0]-b.strokes[0];
+    if(a.strokes[1]!==b.strokes[1])return a.strokes[1]-b.strokes[1];
+    return(a.strokes[2]||0)-(b.strokes[2]||0);
   });
+  const limit=150;
+  const displayList=results.slice(0,limit);
+  badge.textContent=results.length>limit?`上位${limit}件 / 全${results.length}件`:`${results.length}件`;
+  note.textContent='2文字・3文字を問わず「総合優先度が高い順（同点は1文字目の画数が少ない順）」に表示しています。';
   tbody.innerHTML='';
-  results.forEach((item,idx)=>{
+  displayList.forEach((item,idx)=>{
     const tr=document.createElement('tr');
     const sb=item.sansai.isGood?`<span class="badge badge-good">${item.sansai.combo} (${item.sansai.rank})</span>`:`<span class="badge badge-warn">${item.sansai.combo}</span>`;
-    tr.innerHTML=`<td><span class="badge badge-neutral">${item.len}文字</span></td><td><strong>${item.strokes.join('画＋')}画</strong></td><td>${item.jinkaku}画</td><td>${item.chikaku}画</td><td>${item.gaikaku}画</td><td><strong>${item.soukaku}画</strong></td><td>${sb}</td>`;
+    let rankBadge=`<span class="badge badge-neutral">★ ${item.len}字</span>`;
+    if(item.score>=95)rankBadge=`<span class="badge badge-good">★★★ ${item.len}字</span>`;
+    else if(item.score>=75)rankBadge=`<span class="badge badge-warn">★★ ${item.len}字</span>`;
+    tr.innerHTML=`<td>${rankBadge}</td><td><strong>${item.strokes.join('画＋')}画</strong></td><td>${item.jinkaku}画</td><td>${item.chikaku}画</td><td>${item.gaikaku}画</td><td><strong>${item.soukaku}画</strong></td><td>${sb}</td>`;
     tr.onclick=()=>{
       document.querySelectorAll('#patternTableBody tr').forEach(r=>r.classList.remove('selected'));
       tr.classList.add('selected');
