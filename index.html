@@ -600,6 +600,26 @@ function translateMeaningHints(engList){
   }
   return matched.length>0?matched.join('・'):'健やかな成長・豊かな魅力';
 }
+function ensureExtraLuckUI(){
+  if(document.getElementById('filterShigotoKatei'))return;
+  const genderSelect=document.getElementById('genderSelect');
+  if(!genderSelect)return;
+  const targetWrap=genderSelect.parentElement;
+  if(!targetWrap)return;
+  const box=document.createElement('div');
+  box.style.marginTop='10px';
+  box.innerHTML=`
+    <label class="section-label" style="margin-top:0;">⑤ 仕事運（社会運）・家庭運の判定</label>
+    <label class="option-item">
+      <input type="checkbox" id="filterShigotoKatei">
+      <div>
+        <strong>仕事運（社会運）・家庭運も吉数に限定</strong>
+        <span class="option-desc">オフのままでもプレビューと鑑定書に画数・吉凶を自動表示します</span>
+      </div>
+    </label>
+  `;
+  targetWrap.parentElement.insertBefore(box,targetWrap.nextSibling);
+}
 function ensureAutoFillUI(){
   const input=document.getElementById('addKChar');
   if(!input||input.dataset.autoBound)return;
@@ -766,6 +786,8 @@ function calcPriorityScore(item,strokeHasKanji){
   if(SUPER_GOOD_NUMBERS.has(item.chikaku))score+=10;
   if(SUPER_GOOD_NUMBERS.has(item.gaikaku))score+=10;
   if(SUPER_GOOD_NUMBERS.has(item.soukaku))score+=10;
+  if(item.shigotoGood)score+=5;
+  if(item.kateiGood)score+=5;
   if(item.soukaku<=58)score+=15;
   if(item.soukaku>=15&&item.soukaku<=48)score+=5;
   if(item.strokes.every(s=>strokeHasKanji.has(s)))score+=10;
@@ -846,10 +868,12 @@ function calculatePatterns(){
   const filterSansai=document.getElementById('filterSansai').checked;
   const filterNg=document.getElementById('filterNg').checked;
   const filterSym=document.getElementById('filterSym').checked;
+  const filterSK=!!(document.getElementById('filterShigotoKatei')&&document.getElementById('filterShigotoKatei').checked);
   const gender=document.getElementById('genderSelect').value;
   const sArr=(mode==='new')?newArr:oldArr;
   const isOne=(sArr.length===1);
   const surnameSum=sArr.reduce((a,b)=>a+b,0);
+  const firstS=sArr[0];
   const lastS=sArr[sArr.length-1];
   const tenkaku=isOne?surnameSum+1:surnameSum;
   const validS=[];
@@ -867,9 +891,14 @@ function calculatePatterns(){
         const jinkaku=lastS+n1,chikaku=n1+n2,soukaku=surnameSum+n1+n2;
         const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
         if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
+          const shigoto=soukaku-n2;
+          const katei=soukaku-firstS;
+          const shigotoGood=isGoodStroke(shigoto,sites,gender);
+          const kateiGood=isGoodStroke(katei,sites,gender);
+          if(filterSK&&(!shigotoGood||!kateiGood))continue;
           const sansai=judgeSansai(tenkaku,jinkaku,chikaku);
           if(filterSansai&&!sansai.isGood)continue;
-          const item={len:2,strokes:[n1,n2],tenkaku,jinkaku,chikaku,gaikaku,soukaku,sansai};
+          const item={len:2,strokes:[n1,n2],tenkaku,jinkaku,chikaku,gaikaku,soukaku,shigoto,katei,shigotoGood,kateiGood,sansai};
           item.score=calcPriorityScore(item,strokeHasKanji);
           results.push(item);
         }
@@ -883,9 +912,14 @@ function calculatePatterns(){
           const jinkaku=lastS+n1,chikaku=n1+n2+n3,soukaku=surnameSum+n1+n2+n3;
           const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
           if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
+            const shigoto=soukaku-n3;
+            const katei=soukaku-firstS;
+            const shigotoGood=isGoodStroke(shigoto,sites,gender);
+            const kateiGood=isGoodStroke(katei,sites,gender);
+            if(filterSK&&(!shigotoGood||!kateiGood))continue;
             const sansai=judgeSansai(tenkaku,jinkaku,chikaku);
             if(filterSansai&&!sansai.isGood)continue;
-            const item={len:3,strokes:[n1,n2,n3],tenkaku,jinkaku,chikaku,gaikaku,soukaku,sansai};
+            const item={len:3,strokes:[n1,n2,n3],tenkaku,jinkaku,chikaku,gaikaku,soukaku,shigoto,katei,shigotoGood,kateiGood,sansai};
             item.score=calcPriorityScore(item,strokeHasKanji);
             results.push(item);
           }
@@ -1017,8 +1051,10 @@ function updatePreviewBox(extraNote){
   const givenStr=pickedKanji.map((k,idx)=>k?k.char:`(${currentSelectedPattern.strokes[idx]}画)`).join('');
   document.getElementById('previewNameText').textContent=`${surnameStr} ${givenStr}`;
   const p=currentSelectedPattern;
+  const sgLabel=p.shigotoGood?'吉':'標準';
+  const ktLabel=p.kateiGood?'吉':'標準';
   const readSummary=pickedKanji.filter(Boolean).map(k=>`${k.char}[${k.read||'取得中'}]`).join(' / ');
-  document.getElementById('previewDetailText').textContent=`天格:${p.tenkaku}画 / 人格:${p.jinkaku}画(吉) / 地格:${p.chikaku}画(吉) / 外格:${p.gaikaku}画(吉) / 総格:${p.soukaku}画(吉) ｜ 三才:${p.sansai.combo}(${p.sansai.rank})${readSummary?' ｜ '+readSummary:''}${extraNote||''}`;
+  document.getElementById('previewDetailText').textContent=`天格:${p.tenkaku}画 / 人格:${p.jinkaku}画(吉) / 地格:${p.chikaku}画(吉) / 外格:${p.gaikaku}画(吉) / 総格:${p.soukaku}画(吉) ｜ 仕事運:${p.shigoto}画(${sgLabel}) / 家庭運:${p.katei}画(${ktLabel}) ｜ 三才:${p.sansai.combo}(${p.sansai.rank})${readSummary?' ｜ '+readSummary:''}${extraNote||''}`;
 }
 function saveCurrentCandidate(){
   if(!currentSelectedPattern)return;
@@ -1042,9 +1078,14 @@ function refreshSavedReport(){
   ];
   savedCandidates.forEach((item,idx)=>{
     const p=item.pattern;
+    const shigoto=(p.shigoto!==undefined)?p.shigoto:(p.soukaku-p.strokes[p.strokes.length-1]);
+    const katei=(p.katei!==undefined)?p.katei:(p.soukaku-(p.tenkaku-(p.gaikaku-(p.soukaku-p.jinkaku))));
+    const sgText=p.shigotoGood?'吉':'標準';
+    const ktText=p.kateiGood?'吉':'標準';
     lines.push(`\n■ 候補${idx+1}：${item.fullName}`);
     lines.push(`・画数構成：${p.strokes.join('画 ＋ ')}画`);
     lines.push(`・五格判定：天格 ${p.tenkaku}画 / 人格 ${p.jinkaku}画【吉】 / 地格 ${p.chikaku}画【吉】 / 外格 ${p.gaikaku}画【吉】 / 総格 ${p.soukaku}画【吉】`);
+    lines.push(`・四運補足：仕事運（社会運） ${shigoto}画【${sgText}】 / 家庭運 ${katei}画【${ktText}】`);
     lines.push(`・三才配置（五行）：${p.sansai.combo}（${p.sansai.rank}）`);
     if(item.readings.length>0){
       lines.push('・漢字の読みと意味：');
@@ -1130,6 +1171,7 @@ function switchTab(tabName,btn){
     ensureBackupUI();
   }
 }
+ensureExtraLuckUI();
 updateSurnameStatus();
 renderLuckGrid();
 refreshSavedReport();
