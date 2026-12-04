@@ -495,7 +495,33 @@ let kanjiDB=initKanjiDB();
 let savedCandidates=JSON.parse(localStorage.getItem('naming_saved_list_v1'))||[];
 let currentSelectedPattern=null;
   let pickedKanji=[];
+Object.assign(OLD_STROKE_MAP,{
+'芸':19,'寿':14,'励':17,'労':12,'声':17,'売':15,'麦':11,'児':8,'参':11,'宝':20,'学':16,'栄':14,'県':16,'昼':11,'発':12,'拝':9,'姫':9,'残':12,'粋':14,'帯':11,'党':20,'竜':16,'朗':11,'脇':12,'剣':15,'圏':15,'検':17,'権':22,'顕':23,'験':23,'厳':20,'減':13,'斎':17,'産':11,'視':12,'歯':15,'辞':19,'触':20,'嘱':24,'芯':10,'寝':14,'慎':14,'薪':19,'尽':14,'逝':14,'盛':12,'静':16,'争':8,'窓':12,'装':13,'層':15,'総':17,'聡':17,'増':15,'蔵':18,'贈':19,'雑':18,'豊':18,'邦':11,'抱':9,'法':9,'泡':9,'訪':11,'膨':18,'毎':7,'満':15,'漫':15,'万':15,'夢':16,'迷':13,'鳴':14,'滅':14,'免':7,'茂':11,'模':15,'黙':16,'弥':17,'薬':21,'訳':20,'有':8,'祐':10,'裕':13,'遊':16,'与':14,'誉':21,'揚':13,'揺':13,'葉':15,'陽':17,'溶':14,'洋':10,'様':15,'謡':17,'抑':8,'来':8,'落':15,'乱':13,'覧':22,'欄':21,'蘭':23,'理':12,'陸':16,'律':9,'流':11,'隆':16,'涼':12,'陵':16,'隣':20,'臨':17,'瑠':15,'涙':12,'塁':18,'類':19,'礼':18,'戻':8,'霊':24,'隷':17,'齢':20,'暦':16,'歴':16,'恋':23,'連':14,'練':15,'錬':17,'炉':20,'郎':14,'浪':11,'廊':13,'楼':15,'漏':15,'腕':14,
+'芹':10,'芽':11,'茉':11,'英':11,'苑':11,'苗':11,'若':11,'苦':11,'茎':13,'苺':11,'茜':12,'草':12,'茶':12,'荒':12,'荘':13,'莉':13,'華':13,'荷':13,'荻':13,'莫':13,'菜':14,'菅':14,'菊':14,'菱':14,'萌':14,'菓':14,'菖':14,'著':14,'葵':15,'萩':15,'葛':15,'萱':15,'董':15,'葦':15,'蒼':16,'蒔':16,'蓉':16,'幕':16,'蒸':16,'蓄':16,'蓋':16,'蓮':20,'蔦':17,'暮':17,'慕':17,'薫':20,'藩':21,'蘇':22,
+'江':7,'池':7,'汐':7,'汗':7,'汚':7,'汝':7,'沖':8,'沙':8,'決':8,'汽':8,'沈':8,'没':8,'汰':8,'汲':8,'河':9,'波':9,'治':9,'沼':9,'沿':9,'泊':9,'泌':9,'泳':9,'泣':9,'泥':9,'注':9,'海':10,'津':10,'浅':12,'活':10,'派':10,'洗':10,'洞':10,'洪':10,'浄':12,'洲':10,'洛':10,'浩':11,'浦':11,'消':11,'浮':11,'浴':11,'浸':11,'浜':18,'清':12,'淳':12,'渚':12,'深':12,'添':12,'混':12,'淡':12,'淑':12,'涯':12,'液':12,'涵':12,'渓':14,'渋':16,'済':18,'湊':13,'渡':13,'港':13,'湖':13,'湯':13,'温':14,'測':13,'湧':13,'湘':13,'湛':13,'湾':26,'源':14,'準':14,'滑':14,'滝':20,'滉':14,'演':15,'漸':15,'滴':15,'漁':15,'漆':15,'漂':15,'漢':15,'漕':15,'澄':16,'潤':16,'潮':16,'潔':16,'潜':16,'潟':16,'潘':16,'澳':16,'澪':17,'激':17,'濃':17,'濠':18,'濡':18,'濤':18,'濱':18,'瀬':20,
+'込':9,'迅':10,'巡':10,'辻':10,'近':11,'返':11,'迎':11,'追':13,'送':13,'退':13,'逃':13,'逆':13,'迹':13,'迪':12,'遥':17,'通':14,'速':14,'造':14,'逐':14,'透':14,'途':14,'逗':14,'進':15,'週':15,'逸':15,'逮':15,'逢':15,'道':16,'達':16,'過':16,'遇':16,'遍':16,'遂':16,'遅':16,'遠':17,'違':17,'遣':17,'遡':17,'適':18,'選':18,'遭':18,'遮':18,'遺':19,'遵':19,'遷':19,'還':20,'避':20,'遼':20,
+'打':6,'払':9,'拓':9,'抽':9,'拍':9,'押':9,'担':17,'拠':17,'抜':9,'投':8,'抗':8,'折':8,'技':8,'扶':8,'批':8,'抄':8,'把':8,'持':10,'指':10,'挑':10,'挙':18,'振':11,'捕':11,'捜':14,'探':12,'推':12,'接':12,'掲':13,'描':12,'採':12,'授':12,'排':12,'掛':12,'控':12,'提':13,'換':13,'握':13,'援':13,'揮':13,'揺':14,'携':22,'損':14,'搭':14,'搬':14,'摘':15,'操':17,'擁':17,'撫':16,'播':16,'撮':16,'撰':16,
+'忙':7,'快':8,'応':17,'怪':9,'性':9,'怖':9,'怜':9,'恒':10,'恢':10,'恰':10,'恨':10,'悔':11,'悦':11,'悟':11,'悌':11,'恵':12,'情':12,'惜':12,'惟':12,'惇':12,'惨':15,'慣':15,'愉':13,'惺':13,'慌':13,'慨':15,'慎':14,'慕':15,'慢':15,'憧':16,'憐':16,'懐':20,'憶':17,
+'玖':8,'玩':9,'玲':10,'珍':10,'珊':10,'珀':10,'珈':10,'珠':11,'班':11,'球':12,'現':12,'琉':12,'琢':12,'琥':13,'琴':13,'瑛':13,'琳':13,'琵':13,'琶':13,'瑚':14,'瑞':14,'瑕':14,'瑜':14,'瑟':14,'瑣':15,'瑶':15,'璃':16,'璋':16,'環':18,
+'社':8,'祈':9,'祉':9,'祖':10,'祝':10,'神':10,'祐':10,'祇':10,'祥':11,'禄':13,'禅':17,'福':14,'禎':14,'禍':14,'初':8,'補':13,'複':15,'襟':19,
+'肌':8,'肝':9,'肖':9,'育':10,'肥':10,'肢':10,'股':10,'肩':10,'肯':10,'胃':11,'背':11,'胎':11,'肺':11,'胡':11,'脈':12,'能':12,'胸':12,'胴':12,'脂':12,'脅':12,'脆':12,'脚':13,'脱':13,'脳':15,'腰':15,'腹':15,'腸':15,'奨':14,'膜':16,'膝':17,'膳':18,'臆':19,'臓':24,
+'防':12,'阻':13,'阿':13,'附':13,'降':14,'限':14,'院':15,'陣':15,'除':15,'陛':15,'陥':16,'陸':16,'陰':16,'陳':16,'陶':16,'陪':16,'隆':16,'陽':17,'隊':17,'階':17,'随':21,'隔':18,'隙':18,'際':19,'障':19,'隠':22,'那':11,'邪':12,'邸':12,'郊':13,'郡':14,'部':15,'郭':15,'郵':15,'郷':16,'都':16,'鄙':18,'鄭':19
+});
 const SUPER_GOOD_NUMBERS=new Set([1,3,5,6,11,13,15,16,21,23,24,31,32,33,35,37,41,45,47,48,52]);
+const SANSAI_DAIKICHI=new Set([
+  '木・木・火','木・火・木','木・火・土','木・水・木',
+  '火・木・木','火・木・火','火・火・木','火・火・土','火・土・火','火・土・土','火・土・金',
+  '土・火・木','土・火・火','土・火・土','土・土・火','土・土・金','土・金・土','土・金・水',
+  '金・土・火','金・土・土','金・土・金','金・金・土','金・水・木',
+  '水・木・木','水・木・火','水・木・水','水・金・土','水・金・水','水・水・木','水・水・金'
+]);
+const SANSAI_KICHI=new Set([
+  '木・木・木','木・木・土','木・木・水','木・火・火','木・土・火','木・土・土','木・水・金','木・水・水',
+  '火・木・土','火・木・水','火・火・火','火・土・木',
+  '土・木・木','土・木・火','土・木・水','土・土・土','土・金・金','土・水・木',
+  '金・金・金','金・金・水','金・水・金','金・水・水',
+  '水・木・土','水・土・火','水・土・土','水・土・金','水・金・金'
+]);
 const BASIC_NG_SET=new Set(['死','病','苦','痛','悪','凶','災','禍','厄','罪','罰','殺','毒','呪','怨','恨','怒','悲','哀','泣','涙','愁','憂','寂','孤','貧','乏','弱','劣','敗','負','亡','喪','葬','墓','鬼','魔','妖','狂','痴','愚','鈍','怠','卑','醜','汚','濁','腐','朽','枯','滅','破','壊','崩','折','割','裂','断','絶','捨','棄','逃','迷','惑','盲','闇','暗','寒','冷','凍','霜','霧','荒','暴','盗','賊','偽','詐','妄','邪','貪','嫉','妬','憎','嫌','怖','恐','怯','慌','焦','疲','労','老','衰','退','廃','堕','墜','沈','没','溺','陥','縛','拘','囚','獄','刑','虐','殴','刺','斬','撃','戦','闘','争','奪','侵','襲','略','叛','逆','離','別','去','失','欠','損','傷','害','患','疫','鬱','雨']);
 const MEANING_HINTS={'sun':'太陽・明るさ・希望','moon':'月・優美・神秘的','star':'星・輝き・希望の光','sky':'大空・広い心・自由','flower':'花・華やか・愛される','tree':'木・成長・生命力','forest':'森・豊かさ・自然','water':'水・清らか・柔軟性','sea':'海・広い心・包容力','river':'川・清流・穏やか','light':'光・希望・未来','bright':'明朗・輝き・知性','hope':'希望・前向き','love':'愛情・思いやり','peace':'平和・穏やか・調和','joy':'喜び・笑顔・幸福','happy':'幸福・恵み','beauty':'美しさ・気品','pure':'純粋・清らか','wisdom':'知恵・賢さ','truth':'誠実・まっすぐ','dragon':'飛躍・力強さ','bird':'飛躍・自由','wind':'風・爽やか・自由','spring':'春・希望・温かさ','summer':'夏・太陽・エネルギー','autumn':'秋・実り・落ち着き','winter':'冬・凛とした強さ','gold':'輝き・豊かさ','jewel':'宝石・気品・大切さ','king':'リーダーシップ・気品','child':'愛らしい・健やか','heart':'優しい心・思いやり','dream':'夢・希望・豊かな感性','music':'音楽・調和・感性','sound':'心地よい響き・感性','color':'彩り豊か・魅力','fly':'飛躍・大空へ羽ばたく','shine':'輝き・才能','clear':'透明感・清らか'};
 let netStrokeMap=JSON.parse(localStorage.getItem('naming_net_strokes_v1'))||null;
@@ -505,7 +531,7 @@ let isNetLoading=false;
 async function ensureNetKanjiIndex(){
   if(netStrokeMap||isNetLoading)return;
   isNetLoading=true;
-  netLoadingProgress='ネット漢字辞書（常用・人名用 約3,000字）を読み込み中...';
+  netLoadingProgress='ネット漢字辞書（旧字体ベース 約3,000字）を読み込み中...';
   updateNetBlocks();
   try{
     const[r1,r2]=await Promise.all([
@@ -543,6 +569,11 @@ async function ensureNetKanjiIndex(){
     updateNetBlocks();
   }
 }
+function getOldStrokeOf(ch,newS){
+  if(OLD_STROKE_MAP[ch])return OLD_STROKE_MAP[ch];
+  if(SURNAME_DICT[ch])return SURNAME_DICT[ch][1];
+  return newS;
+}
 function getNetKanjiForStroke(stroke,mode,filterNg,filterSym){
   if(!netStrokeMap)return[];
   const existingSet=new Set(kanjiDB.map(k=>k.char));
@@ -552,11 +583,8 @@ function getNetKanjiForStroke(stroke,mode,filterNg,filterSym){
     if(filterNg&&BASIC_NG_SET.has(ch))continue;
     const isSym=SYMMETRIC_SET.has(ch);
     if(filterSym&&!isSym)continue;
-    const oldS=OLD_STROKE_MAP[ch]||(SURNAME_DICT[ch]?SURNAME_DICT[ch][1]:newS);
-    let match=false;
-    if(mode==='strict')match=(newS===stroke&&oldS===stroke);
-    else if(mode==='old')match=(oldS===stroke);
-    else match=(newS===stroke);
+    const oldS=getOldStrokeOf(ch,newS);
+    const match=(mode==='strict')?(newS===stroke&&oldS===stroke):(oldS===stroke);
     if(match){
       list.push({char:ch,newS,oldS,sym:isSym,ng:BASIC_NG_SET.has(ch),read:'',meaning:'',isNet:true});
     }
@@ -748,13 +776,13 @@ function onAddKanjiInput(){
         const ons=(data.on_readings||[]).slice(0,2).map(r=>r.replace(/[ァ-ン]/g,s=>String.fromCharCode(s.charCodeAt(0)-0x60)));
         const reads=Array.from(new Set([...kuns,...names,...ons])).filter(Boolean).join('・');
         const newS=data.stroke_count||parseInt(document.getElementById('addKNew').value,10)||10;
-        const oldS=OLD_STROKE_MAP[ch]||(SURNAME_DICT[ch]?SURNAME_DICT[ch][1]:newS);
+        const oldS=getOldStrokeOf(ch,newS);
         const meaning=translateMeaningHints(data.meanings);
         if(reads)document.getElementById('addKRead').value=reads;
         document.getElementById('addKNew').value=newS;
         document.getElementById('addKOld').value=oldS;
         document.getElementById('addKMeaning').value=meaning;
-        if(status)status.textContent=`✅「${ch}」の読み・画数（新${newS}/旧${oldS}）・意味を自動入力しました！`;
+        if(status)status.textContent=`✅「${ch}」の読み・画数（旧${oldS}画/新${newS}画）・意味を自動入力しました！`;
         return;
       }
     }catch(e){}
@@ -772,16 +800,14 @@ function getElement(n){
 function judgeSansai(ten,jin,chi){
   const e1=getElement(ten),e2=getElement(jin),e3=getElement(chi);
   const combo=`${e1}・${e2}・${e3}`;
-  const good=new Set(['木・木','木・火','木・水','火・火','火・土','火・木','土・土','土・金','土・火','金・金','金・水','金・土','水・水','水・木','水・金']);
-  const p1=good.has(`${e1}・${e2}`),p2=good.has(`${e2}・${e3}`);
-  if(p1&&p2)return{combo,rank:'大吉',isGood:true};
-  if(p1||p2)return{combo,rank:'吉',isGood:true};
-  return{combo,rank:'注意',isGood:false};
+  if(SANSAI_DAIKICHI.has(combo))return{combo,rank:'大吉',isGood:true};
+  if(SANSAI_KICHI.has(combo))return{combo,rank:'吉',isGood:true};
+  return{combo,rank:'凶',isGood:false};
 }
 function calcPriorityScore(item,strokeHasKanji){
   let score=0;
-  if(item.sansai.rank==='大吉')score+=40;
-  else if(item.sansai.rank==='吉')score+=20;
+  if(item.sansai.rank==='大吉')score+=45;
+  else if(item.sansai.rank==='吉')score+=25;
   if(SUPER_GOOD_NUMBERS.has(item.jinkaku))score+=10;
   if(SUPER_GOOD_NUMBERS.has(item.chikaku))score+=10;
   if(SUPER_GOOD_NUMBERS.has(item.gaikaku))score+=10;
@@ -951,7 +977,7 @@ function renderPatternTable(results,mode,filterNg,filterSym){
   tbody.innerHTML='';
   displayList.forEach((item,idx)=>{
     const tr=document.createElement('tr');
-    const sb=item.sansai.isGood?`<span class="badge badge-good">${item.sansai.combo} (${item.sansai.rank})</span>`:`<span class="badge badge-warn">${item.sansai.combo}</span>`;
+    const sb=item.sansai.isGood?`<span class="badge badge-good">${item.sansai.combo} (${item.sansai.rank})</span>`:`<span class="badge badge-warn" style="color:var(--danger);background:#fee2e2;">${item.sansai.combo} (${item.sansai.rank})</span>`;
     let rankBadge=`<span class="badge badge-neutral">★ ${item.len}字</span>`;
     if(item.score>=95)rankBadge=`<span class="badge badge-good">★★★ ${item.len}字</span>`;
     else if(item.score>=75)rankBadge=`<span class="badge badge-warn">★★ ${item.len}字</span>`;
@@ -970,9 +996,9 @@ function createKanjiChip(k,posIdx,colEl){
   const chip=document.createElement('div');
   chip.className='kanji-chip';
   const symM=k.sym?'◈':'';
-  const diffM=(k.newS!==k.oldS)?`新${k.newS}/旧${k.oldS}`:`${k.newS}画`;
+  const diffM=`旧${k.oldS}/新${k.newS}`;
   chip.innerHTML=`<span class="k-char">${k.char}</span><span class="k-meta">${symM}${diffM}</span>`;
-  if(k.read)chip.title=`${k.char}（${k.read}）：${k.meaning}`;
+  if(k.read)chip.title=`${k.char}（${k.read}｜旧${k.oldS}画/新${k.newS}画）：${k.meaning}`;
   chip.onclick=async()=>{
     colEl.querySelectorAll('.kanji-chip').forEach(c=>c.classList.remove('picked'));
     chip.classList.add('picked');
@@ -980,7 +1006,7 @@ function createKanjiChip(k,posIdx,colEl){
       pickedKanji[posIdx]=k;
       updatePreviewBox('（読み・意味を取得中...）');
       await fetchNetKanjiDetail(k);
-      chip.title=`${k.char}（${k.read}）：${k.meaning}`;
+      chip.title=`${k.char}（${k.read}｜旧${k.oldS}画/新${k.newS}画）：${k.meaning}`;
     }
     pickedKanji[posIdx]=k;
     updatePreviewBox();
@@ -1001,7 +1027,7 @@ function selectPatternForKanji(pattern,mode,filterNg,filterSym){
     col.className='kanji-col';
     col.dataset.stroke=stroke;
     col.dataset.posIdx=posIdx;
-    col.innerHTML=`<div class="kanji-col-header"><span>${posIdx+1}文字目（${stroke}画）</span><span class="col-count" style="font-size:.74rem;color:var(--muted);">厳選${cands.length}字</span></div><div style="font-size:.7rem;color:var(--primary);font-weight:700;margin-bottom:4px;">★ 厳選おすすめ</div><div class="kanji-list" id="klist-${posIdx}"></div><div style="font-size:.7rem;color:var(--muted);font-weight:700;margin:8px 0 4px 0;border-top:1px dashed var(--border);padding-top:6px;">🌐 常用・人名用漢字（自動抽出）</div><div class="kanji-list" id="netlist-${posIdx}"></div>`;
+    col.innerHTML=`<div class="kanji-col-header"><span>${posIdx+1}文字目（${stroke}画）</span><span class="col-count" style="font-size:.74rem;color:var(--muted);">厳選${cands.length}字</span></div><div style="font-size:.7rem;color:var(--primary);font-weight:700;margin-bottom:4px;">★ 厳選おすすめ</div><div class="kanji-list" id="klist-${posIdx}"></div><div style="font-size:.7rem;color:var(--muted);font-weight:700;margin:8px 0 4px 0;border-top:1px dashed var(--border);padding-top:6px;">🌐 常用・人名用（旧字体画数ベース）</div><div class="kanji-list" id="netlist-${posIdx}"></div>`;
     container.appendChild(col);
     const listEl=col.querySelector(`#klist-${posIdx}`);
     if(cands.length===0){
@@ -1053,14 +1079,14 @@ function updatePreviewBox(extraNote){
   const p=currentSelectedPattern;
   const sgLabel=p.shigotoGood?'吉':'標準';
   const ktLabel=p.kateiGood?'吉':'標準';
-  const readSummary=pickedKanji.filter(Boolean).map(k=>`${k.char}[${k.read||'取得中'}]`).join(' / ');
+  const readSummary=pickedKanji.filter(Boolean).map(k=>`${k.char}[${k.read||'取得中'}・旧${k.oldS}/新${k.newS}]`).join(' / ');
   document.getElementById('previewDetailText').textContent=`天格:${p.tenkaku}画 / 人格:${p.jinkaku}画(吉) / 地格:${p.chikaku}画(吉) / 外格:${p.gaikaku}画(吉) / 総格:${p.soukaku}画(吉) ｜ 仕事運:${p.shigoto}画(${sgLabel}) / 家庭運:${p.katei}画(${ktLabel}) ｜ 三才:${p.sansai.combo}(${p.sansai.rank})${readSummary?' ｜ '+readSummary:''}${extraNote||''}`;
 }
 function saveCurrentCandidate(){
   if(!currentSelectedPattern)return;
   const{chars}=getSurnameData(),surnameStr=chars.join('');
   const givenStr=pickedKanji.map((k,idx)=>k?k.char:`〇(${currentSelectedPattern.strokes[idx]}画)`).join('');
-  const readings=pickedKanji.filter(Boolean).map(k=>`${k.char}：${k.read||'人名用漢字'}（${k.meaning||'良い意味'}）`);
+  const readings=pickedKanji.filter(Boolean).map(k=>`${k.char}（旧${k.oldS}画/新${k.newS}画）：${k.read||'人名用漢字'}（${k.meaning||'良い意味'}）`);
   savedCandidates.push({fullName:`${surnameStr} ${givenStr}`,pattern:currentSelectedPattern,readings});
   localStorage.setItem('naming_saved_list_v1',JSON.stringify(savedCandidates));
   refreshSavedReport();
@@ -1137,7 +1163,7 @@ function addCustomKanji(){
   const status=document.getElementById('addKAutoStatus');
   if(status)status.textContent='';
   updateBackupStatus();
-  alert(`「${char}（新${newS}画 / 旧${oldS}画）」を辞書に登録しました！（現在 ${kanjiDB.length}字登録済み）`);
+  alert(`「${char}（旧${oldS}画 / 新${newS}画）」を辞書に登録しました！（現在 ${kanjiDB.length}字登録済み）`);
 }
 function renderLuckGrid(){
   const grid=document.getElementById('luckGrid');
