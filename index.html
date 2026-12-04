@@ -484,7 +484,100 @@ let savedCandidates=JSON.parse(localStorage.getItem('naming_saved_list_v1'))||[]
 let currentSelectedPattern=null;
   let pickedKanji=[];
 const SUPER_GOOD_NUMBERS=new Set([1,3,5,6,11,13,15,16,21,23,24,31,32,33,35,37,41,45,47,48,52]);
+const BASIC_NG_SET=new Set(['死','病','苦','痛','悪','凶','災','禍','厄','罪','罰','殺','毒','呪','怨','恨','怒','悲','哀','泣','涙','愁','憂','寂','孤','貧','乏','弱','劣','敗','負','亡','喪','葬','墓','鬼','魔','妖','狂','痴','愚','鈍','怠','卑','醜','汚','濁','腐','朽','枯','滅','破','壊','崩','折','割','裂','断','絶','捨','棄','逃','迷','惑','盲','闇','暗','寒','冷','凍','霜','霧','荒','暴','盗','賊','偽','詐','妄','邪','貪','嫉','妬','憎','嫌','怖','恐','怯','慌','焦','疲','労','老','衰','退','廃','堕','墜','沈','没','溺','陥','縛','拘','囚','獄','刑','虐','殴','刺','斬','撃','戦','闘','争','奪','侵','襲','略','叛','逆','離','別','去','失','欠','損','傷','害','患','疫','鬱','雨']);
 const MEANING_HINTS={'sun':'太陽・明るさ・希望','moon':'月・優美・神秘的','star':'星・輝き・希望の光','sky':'大空・広い心・自由','flower':'花・華やか・愛される','tree':'木・成長・生命力','forest':'森・豊かさ・自然','water':'水・清らか・柔軟性','sea':'海・広い心・包容力','river':'川・清流・穏やか','light':'光・希望・未来','bright':'明朗・輝き・知性','hope':'希望・前向き','love':'愛情・思いやり','peace':'平和・穏やか・調和','joy':'喜び・笑顔・幸福','happy':'幸福・恵み','beauty':'美しさ・気品','pure':'純粋・清らか','wisdom':'知恵・賢さ','truth':'誠実・まっすぐ','dragon':'飛躍・力強さ','bird':'飛躍・自由','wind':'風・爽やか・自由','spring':'春・希望・温かさ','summer':'夏・太陽・エネルギー','autumn':'秋・実り・落ち着き','winter':'冬・凛とした強さ','gold':'輝き・豊かさ','jewel':'宝石・気品・大切さ','king':'リーダーシップ・気品','child':'愛らしい・健やか','heart':'優しい心・思いやり','dream':'夢・希望・豊かな感性','music':'音楽・調和・感性','sound':'心地よい響き・感性','color':'彩り豊か・魅力','fly':'飛躍・大空へ羽ばたく','shine':'輝き・才能','clear':'透明感・清らか'};
+let netStrokeMap=JSON.parse(localStorage.getItem('naming_net_strokes_v1'))||null;
+let netKanjiDetailCache=JSON.parse(localStorage.getItem('naming_net_details_v1'))||{};
+let netLoadingProgress='';
+let isNetLoading=false;
+async function ensureNetKanjiIndex(){
+  if(netStrokeMap||isNetLoading)return;
+  isNetLoading=true;
+  netLoadingProgress='ネット漢字辞書（常用・人名用 約3,000字）を読み込み中...';
+  updateNetBlocks();
+  try{
+    const[r1,r2]=await Promise.all([
+      fetch('https://kanjiapi.dev/v1/kanji/joyo'),
+      fetch('https://kanjiapi.dev/v1/kanji/jinmeiyo')
+    ]);
+    if(!r1.ok||!r2.ok)throw new Error('list fetch failed');
+    const l1=await r1.json();
+    const l2=await r2.json();
+    const allChars=Array.from(new Set([...l1,...l2]));
+    const tempMap={};
+    const batchSize=30;
+    for(let i=0;i<allChars.length;i+=batchSize){
+      const batch=allChars.slice(i,i+batchSize);
+      await Promise.all(batch.map(async ch=>{
+        try{
+          const res=await fetch(`https://kanjiapi.dev/v1/kanji/${encodeURIComponent(ch)}`);
+          if(res.ok){
+            const d=await res.json();
+            if(d&&d.stroke_count)tempMap[ch]=d.stroke_count;
+          }
+        }catch(e){}
+      }));
+      netStrokeMap=Object.assign({},tempMap);
+      const pct=Math.min(100,Math.round(((i+batch.length)/allChars.length)*100));
+      netLoadingProgress=`ネット漢字辞書を取得中...（${pct}%）`;
+      updateNetBlocks();
+    }
+    localStorage.setItem('naming_net_strokes_v1',JSON.stringify(netStrokeMap));
+    netLoadingProgress='';
+  }catch(e){
+    netLoadingProgress='ネット辞書の取得をスキップしました（厳選辞書を表示中）';
+  }finally{
+    isNetLoading=false;
+    updateNetBlocks();
+  }
+}
+function getNetKanjiForStroke(stroke,mode,filterNg,filterSym){
+  if(!netStrokeMap)return[];
+  const existingSet=new Set(kanjiDB.map(k=>k.char));
+  const list=[];
+  for(const[ch,newS]of Object.entries(netStrokeMap)){
+    if(existingSet.has(ch))continue;
+    if(filterNg&&BASIC_NG_SET.has(ch))continue;
+    const isSym=SYMMETRIC_SET.has(ch);
+    if(filterSym&&!isSym)continue;
+    const oldS=OLD_STROKE_MAP[ch]||(SURNAME_DICT[ch]?SURNAME_DICT[ch][1]:newS);
+    let match=false;
+    if(mode==='strict')match=(newS===stroke&&oldS===stroke);
+    else if(mode==='old')match=(oldS===stroke);
+    else match=(newS===stroke);
+    if(match){
+      list.push({char:ch,newS,oldS,sym:isSym,ng:BASIC_NG_SET.has(ch),read:'',meaning:'',isNet:true});
+    }
+  }
+  return list;
+}
+async function fetchNetKanjiDetail(kObj){
+  if(netKanjiDetailCache[kObj.char]){
+    const c=netKanjiDetailCache[kObj.char];
+    kObj.read=c.read;
+    kObj.meaning=c.meaning;
+    return kObj;
+  }
+  try{
+    const res=await fetch(`https://kanjiapi.dev/v1/kanji/${encodeURIComponent(kObj.char)}`);
+    if(res.ok){
+      const data=await res.json();
+      const kuns=(data.kun_readings||[]).slice(0,3).map(r=>r.split('.')[0]);
+      const names=(data.name_readings||[]).slice(0,3);
+      const ons=(data.on_readings||[]).slice(0,2).map(r=>r.replace(/[ァ-ン]/g,s=>String.fromCharCode(s.charCodeAt(0)-0x60)));
+      const reads=Array.from(new Set([...kuns,...names,...ons])).filter(Boolean).join('・')||'人名用漢字';
+      const meaning=translateMeaningHints(data.meanings);
+      kObj.read=reads;
+      kObj.meaning=meaning;
+      netKanjiDetailCache[kObj.char]={read:reads,meaning};
+      localStorage.setItem('naming_net_details_v1',JSON.stringify(netKanjiDetailCache));
+    }
+  }catch(e){
+    kObj.read='人名用・常用漢字';
+    kObj.meaning='良い意味・希望';
+  }
+  return kObj;
+}
 function translateMeaningHints(engList){
   if(!engList||engList.length===0)return'健やかな成長・良い意味';
   const matched=[];
@@ -520,7 +613,7 @@ function onAddKanjiInput(){
       document.getElementById('addKMeaning').value=existing.meaning;
       document.getElementById('addKSym').checked=!!existing.sym;
       document.getElementById('addKNg').checked=!!existing.ng;
-      if(status)status.textContent=`✨「${ch}」は辞書に登録済みのため情報を自動表示しました（編集して上書き更新も可能です）`;
+      if(status)status.textContent=`✨「${ch}」は辞書に登録済みのため自動表示しました`;
       return;
     }
     if(SURNAME_DICT[ch]){
@@ -528,14 +621,15 @@ function onAddKanjiInput(){
       document.getElementById('addKOld').value=SURNAME_DICT[ch][1];
     }
     document.getElementById('addKSym').checked=SYMMETRIC_SET.has(ch);
-    if(status)status.textContent=`🔍「${ch}」の読み・画数・意味を自動検索しています...`;
+    if(status)status.textContent=`🔍「${ch}」の読み・画数・意味を自動検索中...`;
     try{
       const res=await fetch(`https://kanjiapi.dev/v1/kanji/${encodeURIComponent(ch)}`);
       if(res.ok){
         const data=await res.json();
         const kuns=(data.kun_readings||[]).slice(0,3).map(r=>r.split('.')[0]);
+        const names=(data.name_readings||[]).slice(0,3);
         const ons=(data.on_readings||[]).slice(0,2).map(r=>r.replace(/[ァ-ン]/g,s=>String.fromCharCode(s.charCodeAt(0)-0x60)));
-        const reads=Array.from(new Set([...kuns,...ons])).filter(Boolean).join('・');
+        const reads=Array.from(new Set([...kuns,...names,...ons])).filter(Boolean).join('・');
         const newS=data.stroke_count||parseInt(document.getElementById('addKNew').value,10)||10;
         const oldS=OLD_STROKE_MAP[ch]||(SURNAME_DICT[ch]?SURNAME_DICT[ch][1]:newS);
         const meaning=translateMeaningHints(data.meanings);
@@ -543,15 +637,11 @@ function onAddKanjiInput(){
         document.getElementById('addKNew').value=newS;
         document.getElementById('addKOld').value=oldS;
         document.getElementById('addKMeaning').value=meaning;
-        if(status)status.textContent=`✅「${ch}」の読み・画数（新${newS}/旧${oldS}）・意味を自動入力しました！内容を確認して登録してください。`;
+        if(status)status.textContent=`✅「${ch}」の読み・画数（新${newS}/旧${oldS}）・意味を自動入力しました！`;
         return;
       }
     }catch(e){}
-    if(SURNAME_DICT[ch]){
-      if(status)status.textContent=`✅「${ch}」の画数（新${SURNAME_DICT[ch][0]}/旧${SURNAME_DICT[ch][1]}）を自動入力しました。読みと意味を入力して登録してください。`;
-    }else{
-      if(status)status.textContent=`ℹ️「${ch}」は自動取得対象外のため、読み・画数・意味を入力して登録してください。`;
-    }
+    if(status)status.textContent=`ℹ️「${ch}」の情報を入力して登録してください。`;
   },250);
 }
 function getElement(n){
@@ -641,6 +731,7 @@ function getAvailableKanjiForStroke(stroke,mode,filterNg,filterSym){
 }
 function calculatePatterns(){
   updateSurnameStatus();
+  ensureNetKanjiIndex();
   const{newArr,oldArr}=getSurnameData();
   if(newArr.length===0){alert('苗字の画数を入力してください。');return}
   const useLen2=document.getElementById('len2').checked;
@@ -743,9 +834,33 @@ function renderPatternTable(results,mode,filterNg,filterSym){
     if(idx===0)tr.click();
   });
 }
+let currentKanjiFilterState={mode:'strict',filterNg:true,filterSym:false};
+function createKanjiChip(k,posIdx,colEl){
+  const chip=document.createElement('div');
+  chip.className='kanji-chip';
+  const symM=k.sym?'◈':'';
+  const diffM=(k.newS!==k.oldS)?`新${k.newS}/旧${k.oldS}`:`${k.newS}画`;
+  chip.innerHTML=`<span class="k-char">${k.char}</span><span class="k-meta">${symM}${diffM}</span>`;
+  if(k.read)chip.title=`${k.char}（${k.read}）：${k.meaning}`;
+  chip.onclick=async()=>{
+    colEl.querySelectorAll('.kanji-chip').forEach(c=>c.classList.remove('picked'));
+    chip.classList.add('picked');
+    if(k.isNet&&!k.read){
+      pickedKanji[posIdx]=k;
+      updatePreviewBox('（読み・意味を取得中...）');
+      await fetchNetKanjiDetail(k);
+      chip.title=`${k.char}（${k.read}）：${k.meaning}`;
+    }
+    pickedKanji[posIdx]=k;
+    updatePreviewBox();
+  };
+  return chip;
+}
 function selectPatternForKanji(pattern,mode,filterNg,filterSym){
   currentSelectedPattern=pattern;
+  currentKanjiFilterState={mode,filterNg,filterSym};
   pickedKanji=new Array(pattern.len).fill(null);
+  ensureNetKanjiIndex();
   document.getElementById('selectedPatternLabel').textContent=`選択中：${pattern.strokes.join('画＋')}画（総格 ${pattern.soukaku}画）`;
   const container=document.getElementById('kanjiColumns');
   container.innerHTML='';
@@ -753,32 +868,51 @@ function selectPatternForKanji(pattern,mode,filterNg,filterSym){
     const cands=getAvailableKanjiForStroke(stroke,mode,filterNg,filterSym);
     const col=document.createElement('div');
     col.className='kanji-col';
-    col.innerHTML=`<div class="kanji-col-header"><span>${posIdx+1}文字目（${stroke}画）</span><span style="font-size:.74rem;color:var(--muted);">${cands.length}字</span></div><div class="kanji-list" id="klist-${posIdx}"></div>`;
+    col.dataset.stroke=stroke;
+    col.dataset.posIdx=posIdx;
+    col.innerHTML=`<div class="kanji-col-header"><span>${posIdx+1}文字目（${stroke}画）</span><span class="col-count" style="font-size:.74rem;color:var(--muted);">厳選${cands.length}字</span></div><div style="font-size:.7rem;color:var(--primary);font-weight:700;margin-bottom:4px;">★ 厳選おすすめ</div><div class="kanji-list" id="klist-${posIdx}"></div><div style="font-size:.7rem;color:var(--muted);font-weight:700;margin:8px 0 4px 0;border-top:1px dashed var(--border);padding-top:6px;">🌐 常用・人名用漢字（自動抽出）</div><div class="kanji-list" id="netlist-${posIdx}"></div>`;
     container.appendChild(col);
     const listEl=col.querySelector(`#klist-${posIdx}`);
     if(cands.length===0){
-      listEl.innerHTML='<div style="font-size:.75rem;color:var(--muted);padding:6px;">辞書に未登録です。「③ 吉数・漢字辞書設定」から追加できます。</div>';
+      listEl.innerHTML='<div style="font-size:.73rem;color:var(--muted);padding:4px;">厳選辞書なし（下の自動抽出から選べます）</div>';
     }else{
-      cands.forEach(k=>{
-        const chip=document.createElement('div');
-        chip.className='kanji-chip';
-        const symM=k.sym?'◈':'';
-        const diffM=(k.newS!==k.oldS)?`新${k.newS}/旧${k.oldS}`:`${k.newS}画`;
-        chip.innerHTML=`<span class="k-char">${k.char}</span><span class="k-meta">${symM}${diffM}</span>`;
-        chip.title=`${k.char}（${k.read}）：${k.meaning}`;
-        chip.onclick=()=>{
-          listEl.querySelectorAll('.kanji-chip').forEach(c=>c.classList.remove('picked'));
-          chip.classList.add('picked');
-          pickedKanji[posIdx]=k;
-          updatePreviewBox();
-        };
-        listEl.appendChild(chip);
-      });
+      cands.forEach(k=>listEl.appendChild(createKanjiChip(k,posIdx,col)));
     }
   });
+  updateNetBlocks();
   updatePreviewBox();
 }
-function updatePreviewBox(){
+function updateNetBlocks(){
+  const cols=document.querySelectorAll('#kanjiColumns .kanji-col');
+  if(!cols.length)return;
+  const{mode,filterNg,filterSym}=currentKanjiFilterState;
+  cols.forEach(col=>{
+    const stroke=parseInt(col.dataset.stroke,10);
+    const posIdx=parseInt(col.dataset.posIdx,10);
+    const netEl=col.querySelector(`#netlist-${posIdx}`);
+    const countEl=col.querySelector('.col-count');
+    const baseCnt=getAvailableKanjiForStroke(stroke,mode,filterNg,filterSym).length;
+    if(!netStrokeMap){
+      netEl.innerHTML=`<div style="font-size:.72rem;color:var(--muted);padding:4px;">${netLoadingProgress||'読み込み準備中...'}</div>`;
+      return;
+    }
+    const netCands=getNetKanjiForStroke(stroke,mode,filterNg,filterSym);
+    if(countEl)countEl.textContent=`厳選${baseCnt}字 ＋ 他${netCands.length}字`;
+    netEl.innerHTML='';
+    if(netCands.length===0){
+      netEl.innerHTML=`<div style="font-size:.72rem;color:var(--muted);padding:4px;">${netLoadingProgress||'該当する追加漢字はありません'}</div>`;
+    }else{
+      netCands.forEach(k=>netEl.appendChild(createKanjiChip(k,posIdx,col)));
+      if(netLoadingProgress){
+        const pDiv=document.createElement('div');
+        pDiv.style.cssText='width:100%;font-size:.68rem;color:var(--primary);margin-top:4px;';
+        pDiv.textContent=netLoadingProgress;
+        netEl.appendChild(pDiv);
+      }
+    }
+  });
+}
+function updatePreviewBox(extraNote){
   const box=document.getElementById('previewBox');
   if(!currentSelectedPattern){box.style.display='none';return}
   box.style.display='flex';
@@ -786,13 +920,14 @@ function updatePreviewBox(){
   const givenStr=pickedKanji.map((k,idx)=>k?k.char:`(${currentSelectedPattern.strokes[idx]}画)`).join('');
   document.getElementById('previewNameText').textContent=`${surnameStr} ${givenStr}`;
   const p=currentSelectedPattern;
-  document.getElementById('previewDetailText').textContent=`天格:${p.tenkaku}画 / 人格:${p.jinkaku}画(吉) / 地格:${p.chikaku}画(吉) / 外格:${p.gaikaku}画(吉) / 総格:${p.soukaku}画(吉) ｜ 三才:${p.sansai.combo}(${p.sansai.rank})`;
+  const readSummary=pickedKanji.filter(Boolean).map(k=>`${k.char}[${k.read||'取得中'}]`).join(' / ');
+  document.getElementById('previewDetailText').textContent=`天格:${p.tenkaku}画 / 人格:${p.jinkaku}画(吉) / 地格:${p.chikaku}画(吉) / 外格:${p.gaikaku}画(吉) / 総格:${p.soukaku}画(吉) ｜ 三才:${p.sansai.combo}(${p.sansai.rank})${readSummary?' ｜ '+readSummary:''}${extraNote||''}`;
 }
 function saveCurrentCandidate(){
   if(!currentSelectedPattern)return;
   const{chars}=getSurnameData(),surnameStr=chars.join('');
   const givenStr=pickedKanji.map((k,idx)=>k?k.char:`〇(${currentSelectedPattern.strokes[idx]}画)`).join('');
-  const readings=pickedKanji.filter(Boolean).map(k=>`${k.char}：${k.read}（${k.meaning}）`);
+  const readings=pickedKanji.filter(Boolean).map(k=>`${k.char}：${k.read||'人名用漢字'}（${k.meaning||'良い意味'}）`);
   savedCandidates.push({fullName:`${surnameStr} ${givenStr}`,pattern:currentSelectedPattern,readings});
   localStorage.setItem('naming_saved_list_v1',JSON.stringify(savedCandidates));
   refreshSavedReport();
