@@ -3,7 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>プロ仕様 名付け・姓名判断 鑑定ダッシュボード</title>
+<title>名付け・姓名判断 鑑定ダッシュボード</title>
+  <link id="appIcon" rel="apple-touch-icon">
+<script>
+(function(){
+  const c=document.createElement('canvas');c.width=180;c.height=180;
+  const x=c.getContext('2d');
+  x.fillStyle='#2c4a52';x.fillRect(0,0,180,180);
+  x.strokeStyle='#d4af37';x.lineWidth=4;x.strokeRect(14,14,152,152);
+  x.fillStyle='#fdf8ec';x.font='bold 78px sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('名',90,94);
+  document.getElementById('appIcon').href=c.toDataURL('image/png');
+})();
+</script>
 <style>
 :root{--primary:#2c4a52;--primary-light:#3d646e;--accent:#b8860b;--accent-bg:#fdf8ec;--bg:#f4f6f7;--card:#ffffff;--text:#222629;--muted:#64748b;--border:#dce2e6;--success:#15803d;--success-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c}
 *{box-sizing:border-box}
