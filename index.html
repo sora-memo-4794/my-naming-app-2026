@@ -598,6 +598,91 @@ function ensureAutoFillUI(){
   input.closest('.card').insertBefore(status,input.closest('.row-2').nextSibling);
   input.addEventListener('input',onAddKanjiInput);
 }
+function ensureBackupUI(){
+  if(document.getElementById('backupCard'))return;
+  const leftCol=document.querySelector('#tab-settings .grid-layout > div:first-child');
+  if(!leftCol)return;
+  const card=document.createElement('div');
+  card.id='backupCard';
+  card.className='card';
+  card.innerHTML=`
+    <h2 class="card-title"><span>データのバックアップ・復元</span><span id="backupSummaryBadge" class="badge badge-neutral"></span></h2>
+    <p style="font-size:.78rem;color:var(--muted);margin:0 0 10px 0;">追加した漢字辞書・吉数判定の変更・提案リストをテキスト形式でコピー保管し、いつでも復元できます。</p>
+    <div style="margin-bottom:8px;"><button class="btn btn-accent" style="width:100%;" onclick="exportBackupData()">📋 バックアップデータをコピー</button></div>
+    <textarea id="backupTextArea" rows="4" placeholder="「バックアップデータをコピー」を押すとここにデータが出力されます。復元するときは保管しておいたデータをここに貼り付けて下のボタンを押してください。" style="font-size:.75rem;"></textarea>
+    <div style="margin-top:8px;"><button class="btn btn-outline" style="width:100%;font-weight:700;" onclick="importBackupData()">📥 貼り付けたデータから復元する</button></div>
+  `;
+  leftCol.appendChild(card);
+  updateBackupStatus();
+}
+function updateBackupStatus(){
+  const badge=document.getElementById('backupSummaryBadge');
+  if(badge)badge.textContent=`辞書 ${kanjiDB.length}字 / 提案 ${savedCandidates.length}件`;
+}
+function exportBackupData(){
+  const ta=document.getElementById('backupTextArea');
+  if(!ta)return;
+  const payload={
+    app:'naming-dashboard',
+    version:1,
+    exportedAt:new Date().toISOString(),
+    kanjiDB,
+    luckTable,
+    savedCandidates
+  };
+  const json=JSON.stringify(payload);
+  ta.value=json;
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(json).then(()=>{
+      alert('バックアップデータをコピーしました！iPhoneの「メモ」アプリなどに貼り付けて保管してください。');
+    }).catch(()=>{
+      ta.select();
+      document.execCommand('copy');
+      alert('バックアップデータをコピーしました！iPhoneの「メモ」アプリなどに貼り付けて保管してください。');
+    });
+  }else{
+    ta.select();
+    document.execCommand('copy');
+    alert('バックアップデータをコピーしました！iPhoneの「メモ」アプリなどに貼り付けて保管してください。');
+  }
+}
+function importBackupData(){
+  const ta=document.getElementById('backupTextArea');
+  if(!ta)return;
+  const raw=ta.value.trim();
+  if(!raw){
+    alert('上の枠にバックアップデータを貼り付けてから押してください。');
+    return;
+  }
+  let parsed=null;
+  try{
+    parsed=JSON.parse(raw);
+  }catch(e){
+    alert('データの形式が正しくありません。コピーした文字列の最初（{）から最後（}）まで欠けずに貼り付けられているか確認してください。');
+    return;
+  }
+  if(!parsed||(!Array.isArray(parsed.kanjiDB)&&!parsed.luckTable&&!Array.isArray(parsed.savedCandidates))){
+    alert('このバックアップデータは読み込めませんでした。');
+    return;
+  }
+  if(!confirm('現在の漢字辞書・吉数設定・提案リストをバックアップデータの内容で上書き復元しますか？'))return;
+  if(Array.isArray(parsed.kanjiDB)&&parsed.kanjiDB.length>0){
+    kanjiDB=parsed.kanjiDB;
+    localStorage.setItem('naming_kanji_db_v2',JSON.stringify(kanjiDB));
+  }
+  if(parsed.luckTable&&typeof parsed.luckTable==='object'){
+    luckTable=parsed.luckTable;
+    localStorage.setItem('naming_luck_table_v1',JSON.stringify(luckTable));
+  }
+  if(Array.isArray(parsed.savedCandidates)){
+    savedCandidates=parsed.savedCandidates;
+    localStorage.setItem('naming_saved_list_v1',JSON.stringify(savedCandidates));
+  }
+  renderLuckGrid();
+  refreshSavedReport();
+  updateBackupStatus();
+  alert(`復元が完了しました！（漢字辞書：${kanjiDB.length}字 / 提案リスト：${savedCandidates.length}件）`);
+}
 let autoFillTimer=null;
 function onAddKanjiInput(){
   const ch=document.getElementById('addKChar').value.trim();
@@ -931,6 +1016,7 @@ function saveCurrentCandidate(){
   savedCandidates.push({fullName:`${surnameStr} ${givenStr}`,pattern:currentSelectedPattern,readings});
   localStorage.setItem('naming_saved_list_v1',JSON.stringify(savedCandidates));
   refreshSavedReport();
+  updateBackupStatus();
   alert(`「${surnameStr} ${givenStr}」を提案リストに追加しました！`);
 }
 function refreshSavedReport(){
@@ -961,6 +1047,7 @@ function clearSavedList(){
   savedCandidates=[];
   localStorage.removeItem('naming_saved_list_v1');
   refreshSavedReport();
+  updateBackupStatus();
 }
 function copyReportText(){
   const out=document.getElementById('reportOutput');
@@ -996,6 +1083,7 @@ function addCustomKanji(){
   document.getElementById('addKMeaning').value='';
   const status=document.getElementById('addKAutoStatus');
   if(status)status.textContent='';
+  updateBackupStatus();
   alert(`「${char}（新${newS}画 / 旧${oldS}画）」を辞書に登録しました！（現在 ${kanjiDB.length}字登録済み）`);
 }
 function renderLuckGrid(){
@@ -1025,12 +1113,16 @@ function switchTab(tabName,btn){
   document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
   document.getElementById(`tab-${tabName}`).classList.add('active');
   if(btn)btn.classList.add('active');
-  if(tabName==='settings')ensureAutoFillUI();
+  if(tabName==='settings'){
+    ensureAutoFillUI();
+    ensureBackupUI();
+  }
 }
 updateSurnameStatus();
 renderLuckGrid();
 refreshSavedReport();
 ensureAutoFillUI();
+ensureBackupUI();
 </script>
 </body>
 </html>
