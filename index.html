@@ -205,7 +205,7 @@ const SURNAME_DICT={
 '民':[5,5],'永':[5,5],'玄':[5,5],'玉':[5,5],'生':[5,5],'田':[5,5],'由':[5,5],'甲':[5,5],'申':[5,5],'白':[5,5],
 '目':[5,5],'矢':[5,5],'石':[5,5],'立':[5,5],'穴':[5,5],'辺':[5,22],'伊':[6,6],'伏':[6,6],'光':[6,6],'吉':[6,6],
 '同':[6,6],'向':[6,6],'地':[6,6],'多':[6,6],'宇':[6,6],'守':[6,6],'安':[6,6],'寺':[6,6],'年':[6,6],'庄':[6,6],
-'成':[6,7],'早':[6,6],'有':[6,6],'朱':[6,6],'江':[6,7],'池':[6,7],'百':[6,6],'竹':[6,6],'米':[6,6],'糸':[6,6],
+'成':[6,7],'早':[6,6],'有':[6,8],'朱':[6,6],'江':[6,7],'池':[6,7],'百':[6,6],'竹':[6,6],'米':[6,6],'糸':[6,6],
 '羽':[6,6],'老':[6,6],'耳':[6,6],'色':[6,6],'行':[6,6],'衣':[6,6],'西':[6,6],'辻':[6,10],'佐':[7,7],'住':[7,7],
 '余':[7,7],'作':[7,7],'利':[7,7],'坂':[7,7],'均':[7,7],'尾':[7,7],'志':[7,7],'我':[7,7],'折':[7,7],'杉':[7,7],
 '村':[7,7],'李':[7,7],'沢':[7,17],'男':[7,7],'町':[7,7],'良':[7,7],'花':[7,10],'芳':[7,10],'芹':[7,10],'見':[7,7],
@@ -226,7 +226,7 @@ const SURNAME_DICT={
 '留':[10,10],'益':[10,10],'真':[10,10],'竜':[10,16],'翁':[10,10],'能':[10,12],'荻':[10,13],'荷':[10,13],'袖':[10,11],'通':[10,14],
 '郡':[10,14],'酒':[10,11],'釜':[10,10],'釘':[10,10],'針':[10,10],'陣':[10,15],'院':[10,15],'馬':[10,10],'高':[10,10],'鬼':[10,10],
 '亀':[11,16],'堀':[11,11],'堂':[11,11],'宿':[11,11],'崎':[11,11],'常':[11,11],'康':[11,11],'張':[11,11],'強':[11,11],'斎':[11,17],
-'梓':[11,11],'梶':[11,11],'梨':[11,11],'深':[11,12],'清':[11,12],'渋':[11,16],'猪':[11,12],'猫':[11,12],'理':[11,11],'盛':[11,12],
+'梓':[11,11],'梶':[11,11],'梨':[11,11],'深':[11,12],'清':[11,12],'渋':[11,16],'猪':[11,12],'猫':[11,12],'理':[11,12],'盛':[11,12],
 '章':[11,11],'笹':[11,11],'笠':[11,11],'第':[11,11],'粕':[11,11],'細':[11,11],'紺':[11,11],'船':[11,11],'菅':[11,14],'菊':[11,14],
 '菜':[11,14],'菱':[11,14],'袋':[11,11],'進':[11,15],'部':[11,15],'都':[11,16],'郷':[11,16],'野':[11,11],'釣':[11,11],'陸':[11,16],
 '雪':[11,11],'魚':[11,11],'鳥':[11,11],'鹿':[11,11],'麻':[11,11],'黒':[11,12],'勝':[12,12],'博':[12,12],'喜':[12,12],'塚':[12,13],
@@ -252,12 +252,17 @@ const DEFAULT_KANJI_DB=[
 {char:'二',newS:2,oldS:2,sym:true,ng:false,read:'に・つぐ',meaning:'調和・支え合い'},
 {char:'人',newS:2,oldS:2,sym:true,ng:false,read:'ひと・と',meaning:'思いやり・人望'},
 {char:'乃',newS:2,oldS:2,sym:false,ng:false,read:'の・だい',meaning:'穏やか・上品・つながり'},
+{char:'十',newS:2,oldS:2,sym:true,ng:false,read:'と・じゅう',meaning:'充実・広がり・調和'},
+{char:'力',newS:2,oldS:2,sym:false,ng:false,read:'りき・ちから',meaning:'行動力・たくましさ'},
 {char:'大',newS:3,oldS:3,sym:true,ng:false,read:'だい・ひろ・はる',meaning:'大きく育つ・寛大'},
 {char:'千',newS:3,oldS:3,sym:false,ng:false,read:'ち・せん',meaning:'豊かさ・多くの恵み'},
 {char:'士',newS:3,oldS:3,sym:true,ng:false,read:'し・お',meaning:'志が高い・誠実'},
 {char:'丈',newS:3,oldS:3,sym:false,ng:false,read:'じょう・たけ',meaning:'丈夫・芯が強い'},
 {char:'三',newS:3,oldS:3,sym:true,ng:false,read:'み・さん',meaning:'安定・調和'},
 {char:'小',newS:3,oldS:3,sym:true,ng:false,read:'こ・さ',meaning:'可憐・繊細'},
+{char:'久',newS:3,oldS:3,sym:false,ng:false,read:'ひさ・く',meaning:'永続・穏やかな幸せ'},
+{char:'弓',newS:3,oldS:3,sym:false,ng:false,read:'ゆみ・きゅう',meaning:'しなやか・芯の強さ'},
+{char:'也',newS:3,oldS:3,sym:false,ng:false,read:'や・なり',meaning:'誠実・落ち着き'},
 {char:'太',newS:4,oldS:4,sym:false,ng:false,read:'た・たい',meaning:'おおらか・たくましい'},
 {char:'文',newS:4,oldS:4,sym:true,ng:false,read:'ふみ・あや',meaning:'知性・芸術・穏やか'},
 {char:'心',newS:4,oldS:4,sym:false,ng:false,read:'こころ・しん',meaning:'優しい心・思いやり'},
@@ -267,6 +272,10 @@ const DEFAULT_KANJI_DB=[
 {char:'木',newS:4,oldS:4,sym:true,ng:false,read:'き・もく',meaning:'成長・自然・生命力'},
 {char:'友',newS:4,oldS:4,sym:false,ng:false,read:'とも・ゆう',meaning:'友情・協調性'},
 {char:'仁',newS:4,oldS:4,sym:false,ng:false,read:'じん・ひとし',meaning:'思いやり・徳が高い'},
+{char:'元',newS:4,oldS:4,sym:false,ng:false,read:'げん・もと・はる',meaning:'元気・健やか・始まり'},
+{char:'介',newS:4,oldS:4,sym:true,ng:false,read:'すけ・かい',meaning:'人を助ける・誠実'},
+{char:'円',newS:4,oldS:4,sym:true,ng:false,read:'まどか・えん',meaning:'円満・調和・優しさ'},
+{char:'巴',newS:4,oldS:4,sym:false,ng:false,read:'ともえ',meaning:'伝統美・華やか'},
 {char:'央',newS:5,oldS:5,sym:true,ng:false,read:'おう・ひさ',meaning:'中心・広がる・輝き'},
 {char:'生',newS:5,oldS:5,sym:false,ng:false,read:'いき・せい・うぶ',meaning:'生命力・みずみずしさ'},
 {char:'正',newS:5,oldS:5,sym:false,ng:false,read:'まさ・しょう',meaning:'誠実・まっすぐ'},
@@ -276,6 +285,13 @@ const DEFAULT_KANJI_DB=[
 {char:'玄',newS:5,oldS:5,sym:true,ng:false,read:'げん・はる',meaning:'奥深い知恵・落ち着き'},
 {char:'可',newS:5,oldS:5,sym:false,ng:false,read:'か・よし',meaning:'可能性・愛らしい'},
 {char:'司',newS:5,oldS:5,sym:false,ng:false,read:'つかさ・し',meaning:'リーダーシップ・統率'},
+{char:'史',newS:5,oldS:5,sym:true,ng:false,read:'ふみ・し',meaning:'知性・学び・誠実'},
+{char:'永',newS:5,oldS:5,sym:false,ng:false,read:'えい・はる・とわ',meaning:'永遠の幸せ・長寿'},
+{char:'世',newS:5,oldS:5,sym:false,ng:false,read:'せ・よ',meaning:'時代を築く・広い視野'},
+{char:'叶',newS:5,oldS:5,sym:false,ng:false,read:'かな・きょう',meaning:'願いが叶う・調和'},
+{char:'令',newS:5,oldS:5,sym:true,ng:false,read:'れい・のり',meaning:'清らか・気品・美しさ'},
+{char:'広',newS:5,oldS:15,sym:false,ng:false,read:'ひろ・こう',meaning:'広い心・寛大（新5/旧15）'},
+{char:'礼',newS:5,oldS:18,sym:false,ng:false,read:'れい・あや',meaning:'礼儀・気品（新5/旧18）'},
 {char:'光',newS:6,oldS:6,sym:false,ng:false,read:'ひかり・こう',meaning:'希望・輝き・未来'},
 {char:'帆',newS:6,oldS:6,sym:false,ng:false,read:'ほ・はん',meaning:'順風満帆・前進'},
 {char:'向',newS:6,oldS:6,sym:true,ng:false,read:'こう・ひなた',meaning:'前向き・未来志向'},
@@ -285,95 +301,259 @@ const DEFAULT_KANJI_DB=[
 {char:'安',newS:6,oldS:6,sym:false,ng:false,read:'やす・あん',meaning:'安心・平和・穏やか'},
 {char:'衣',newS:6,oldS:6,sym:false,ng:false,read:'い・え',meaning:'温もり・優美'},
 {char:'伊',newS:6,oldS:6,sym:false,ng:false,read:'い',meaning:'気品・洗練'},
+{char:'匠',newS:6,oldS:6,sym:false,ng:false,read:'たくみ・しょう',meaning:'才能・ものづくり・知恵'},
+{char:'圭',newS:6,oldS:6,sym:true,ng:false,read:'けい・きよし',meaning:'気高い・純粋・宝石'},
+{char:'百',newS:6,oldS:6,sym:false,ng:false,read:'もも・ひゃく',meaning:'豊かさ・多くの幸せ'},
+{char:'多',newS:6,oldS:6,sym:false,ng:false,read:'た・おお',meaning:'豊かな恵み・多彩'},
+{char:'守',newS:6,oldS:6,sym:false,ng:false,read:'まもる・しゅ',meaning:'優しさ・誠実・守り抜く'},
+{char:'宇',newS:6,oldS:6,sym:false,ng:false,read:'う・たか',meaning:'大きな器・宇宙の広がり'},
+{char:'早',newS:6,oldS:6,sym:true,ng:false,read:'さ・はや',meaning:'爽やか・行動力'},
+{char:'朱',newS:6,oldS:6,sym:true,ng:false,read:'あけ・しゅ',meaning:'華やか・生命力・情熱'},
+{char:'汐',newS:6,oldS:7,sym:false,ng:false,read:'しお・せき',meaning:'清らか・穏やかな波（新6/旧7）'},
+{char:'成',newS:6,oldS:7,sym:false,ng:false,read:'なり・せい・しげ',meaning:'成長・成功・達成（新6/旧7）'},
+{char:'有',newS:6,oldS:8,sym:false,ng:false,read:'ゆう・あり・あ',meaning:'豊かさ・魅力（新6/旧8）'},
 {char:'希',newS:7,oldS:7,sym:false,ng:false,read:'のぞみ・き',meaning:'希望・願いが叶う'},
 {char:'良',newS:7,oldS:7,sym:false,ng:false,read:'りょう・よし',meaning:'素直・優れた人柄'},
-{char:'快',newS:7,oldS:7,sym:false,ng:false,read:'かい・こころよ',meaning:'爽やか・前向き'},
 {char:'杏',newS:7,oldS:7,sym:true,ng:false,read:'あん・きょう',meaning:'愛らしさ・実り'},
 {char:'里',newS:7,oldS:7,sym:true,ng:false,read:'さと・り',meaning:'故郷・温かさ・安心'},
 {char:'見',newS:7,oldS:7,sym:false,ng:false,read:'み・けん',meaning:'先見の明・視野が広い'},
-{char:'花',newS:7,oldS:10,sym:false,ng:false,read:'はな・か',meaning:'華やか・愛される（草冠：新7/旧10）'},
 {char:'志',newS:7,oldS:7,sym:false,ng:false,read:'し・こころざし',meaning:'高い志・信念'},
 {char:'壮',newS:7,oldS:7,sym:false,ng:false,read:'そう',meaning:'壮大・たくましい'},
+{char:'秀',newS:7,oldS:7,sym:false,ng:false,read:'しゅう・ひで',meaning:'優秀・秀でた才能'},
+{char:'孝',newS:7,oldS:7,sym:false,ng:false,read:'たか・こう',meaning:'思いやり・誠実'},
+{char:'伸',newS:7,oldS:7,sym:false,ng:false,read:'しん・のぶ',meaning:'のびのび育つ・成長'},
+{char:'利',newS:7,oldS:7,sym:false,ng:false,read:'り・とし',meaning:'賢さ・実り・恵み'},
+{char:'快',newS:7,oldS:8,sym:false,ng:false,read:'かい・こころよ',meaning:'爽やか・前向き（新7/旧8）'},
+{char:'玖',newS:7,oldS:8,sym:false,ng:false,read:'きゅう・く',meaning:'美しい黒玉・気品（新7/旧8）'},
+{char:'花',newS:7,oldS:10,sym:false,ng:false,read:'はな・か',meaning:'華やか・愛される（新7/旧10）'},
+{char:'芳',newS:7,oldS:10,sym:false,ng:false,read:'よし・かおる',meaning:'香り高い・気品（新7/旧10）'},
+{char:'那',newS:7,oldS:11,sym:false,ng:false,read:'な',meaning:'優雅・穏やか・美しさ（新7/旧11）'},
 {char:'幸',newS:8,oldS:8,sym:true,ng:false,read:'さち・こう・ゆき',meaning:'幸福・恵み'},
 {char:'明',newS:8,oldS:8,sym:false,ng:false,read:'あかり・めい・あきら',meaning:'明るい未来・知性'},
 {char:'空',newS:8,oldS:8,sym:true,ng:false,read:'そら・くう',meaning:'広い心・自由・大空'},
 {char:'和',newS:8,oldS:8,sym:false,ng:false,read:'かず・わ・のどか',meaning:'平和・調和・穏やか'},
-{char:'実',newS:8,oldS:8,sym:true,ng:false,read:'み・みのる・じつ',meaning:'誠実・豊かな実り'},
-{char:'芽',newS:8,oldS:11,sym:false,ng:false,read:'め・が',meaning:'新しい命・成長（草冠：新8/旧11）'},
-{char:'茉',newS:8,oldS:11,sym:false,ng:false,read:'ま・まつ',meaning:'可憐・香り高い（草冠：新8/旧11）'},
 {char:'直',newS:8,oldS:8,sym:false,ng:false,read:'なお・ちょく',meaning:'素直・まっすぐ'},
-{char:'拓',newS:8,oldS:8,sym:false,ng:false,read:'たく・ひらく',meaning:'未来を切り開く'},
 {char:'京',newS:8,oldS:8,sym:true,ng:false,read:'きょう・けい',meaning:'都・上品・豊か'},
-{char:'雨',newS:8,oldS:8,sym:true,ng:true,read:'あめ・う',meaning:'恵みの雨（※一部流派でNG扱い例）'},
+{char:'朋',newS:8,oldS:8,sym:false,ng:false,read:'とも・ほう',meaning:'友情・信頼・支え合い'},
+{char:'佳',newS:8,oldS:8,sym:false,ng:false,read:'か・よし',meaning:'美しい・優れている'},
+{char:'知',newS:8,oldS:8,sym:false,ng:false,read:'とも・ち',meaning:'知性・賢さ・理解力'},
+{char:'周',newS:8,oldS:8,sym:true,ng:false,read:'しゅう・あまね',meaning:'調和・気配り・円満'},
+{char:'尚',newS:8,oldS:8,sym:true,ng:false,read:'なお・しょう',meaning:'気高い・誠実'},
+{char:'季',newS:8,oldS:8,sym:false,ng:false,read:'き・すえ',meaning:'季節の彩り・実り'},
+{char:'岳',newS:8,oldS:8,sym:false,ng:false,read:'がく・たけ',meaning:'雄大・揺るぎない心'},
+{char:'青',newS:8,oldS:8,sym:true,ng:false,read:'あお・せい',meaning:'爽やか・若々しさ・希望'},
+{char:'歩',newS:8,oldS:7,sym:false,ng:false,read:'あゆみ・ほ',meaning:'着実な前進（新8/旧7）'},
+{char:'拓',newS:8,oldS:9,sym:false,ng:false,read:'たく・ひらく',meaning:'未来を切り開く（新8/旧9）'},
+{char:'波',newS:8,oldS:9,sym:false,ng:false,read:'なみ・は',meaning:'しなやか・広がり（新8/旧9）'},
+{char:'芽',newS:8,oldS:11,sym:false,ng:false,read:'め・が',meaning:'新しい命・成長（新8/旧11）'},
+{char:'茉',newS:8,oldS:11,sym:false,ng:false,read:'ま・まつ',meaning:'可憐・香り高い（新8/旧11）'},
+{char:'英',newS:8,oldS:11,sym:true,ng:false,read:'えい・ひで',meaning:'優れた才能・華やか（新8/旧11）'},
+{char:'苑',newS:8,oldS:11,sym:false,ng:false,read:'その・えん',meaning:'華やか・豊かな場（新8/旧11）'},
+{char:'実',newS:8,oldS:14,sym:true,ng:false,read:'み・みのる・じつ',meaning:'誠実・豊かな実り（新8/旧14）'},
 {char:'奏',newS:9,oldS:9,sym:true,ng:false,read:'かなで・そう',meaning:'調和・音楽・響き'},
 {char:'春',newS:9,oldS:9,sym:true,ng:false,read:'はる・しゅん',meaning:'希望・温かさ・始まり'},
 {char:'美',newS:9,oldS:9,sym:true,ng:false,read:'み・よし',meaning:'美しさ・豊かな心'},
 {char:'音',newS:9,oldS:9,sym:true,ng:false,read:'おと・ね・おん',meaning:'心地よい響き・感性'},
 {char:'星',newS:9,oldS:9,sym:true,ng:false,read:'ほし・せい',meaning:'輝き・希望の光'},
 {char:'南',newS:9,oldS:9,sym:true,ng:false,read:'みなみ・なん',meaning:'太陽・温もり・明るさ'},
-{char:'海',newS:9,oldS:10,sym:false,ng:false,read:'うみ・かい',meaning:'広い心・包容力（さんずい：新9/旧10）'},
 {char:'咲',newS:9,oldS:9,sym:false,ng:false,read:'さき・さく',meaning:'笑顔・花が咲く'},
 {char:'律',newS:9,oldS:9,sym:false,ng:false,read:'りつ',meaning:'誠実・調和・リズム'},
 {char:'風',newS:9,oldS:9,sym:false,ng:false,read:'かぜ・ふう',meaning:'爽やか・自由'},
+{char:'香',newS:9,oldS:9,sym:true,ng:false,read:'か・かおり・こう',meaning:'上品・魅力・芳醇'},
+{char:'信',newS:9,oldS:9,sym:false,ng:false,read:'しん・のぶ',meaning:'信頼・誠実な心'},
+{char:'俊',newS:9,oldS:9,sym:false,ng:false,read:'しゅん・とし',meaning:'才気あふれる・爽やか'},
+{char:'亮',newS:9,oldS:9,sym:true,ng:false,read:'りょう・あきら',meaning:'明朗・誠実・輝き'},
+{char:'泉',newS:9,oldS:9,sym:true,ng:false,read:'いずみ・せん',meaning:'清らか・尽きない恵み'},
+{char:'紀',newS:9,oldS:9,sym:false,ng:false,read:'き・のり',meaning:'誠実・秩序・歴史'},
+{char:'海',newS:9,oldS:10,sym:false,ng:false,read:'うみ・かい',meaning:'広い心・包容力（新9/旧10）'},
+{char:'玲',newS:9,oldS:10,sym:false,ng:false,read:'れい・あきら',meaning:'透き通る美しさ（新9/旧10）'},
+{char:'祐',newS:9,oldS:10,sym:false,ng:false,read:'ゆう・すけ',meaning:'天の助け・幸運（新9/旧10）'},
+{char:'茜',newS:9,oldS:12,sym:true,ng:false,read:'あかね・せん',meaning:'温もり・華やか（新9/旧12）'},
+{char:'栄',newS:9,oldS:14,sym:true,ng:false,read:'えい・さかえ',meaning:'繁栄・輝き（新9/旧14）'},
 {char:'夏',newS:10,oldS:10,sym:true,ng:false,read:'なつ・か',meaning:'太陽・エネルギー・輝き'},
 {char:'真',newS:10,oldS:10,sym:true,ng:false,read:'ま・しん・まこと',meaning:'誠実・まっすぐな心'},
 {char:'晃',newS:10,oldS:10,sym:true,ng:false,read:'あきら・こう',meaning:'光り輝く・明朗'},
 {char:'笑',newS:10,oldS:10,sym:true,ng:false,read:'えみ・しょう',meaning:'笑顔・幸せを呼ぶ'},
 {char:'航',newS:10,oldS:10,sym:false,ng:false,read:'こう・わたる',meaning:'大志・未来への旅立ち'},
 {char:'紗',newS:10,oldS:10,sym:false,ng:false,read:'さ・しゃ',meaning:'繊細・上品・優美'},
-{char:'莉',newS:10,oldS:13,sym:false,ng:false,read:'り',meaning:'可憐・清らか（草冠：新10/旧13）'},
 {char:'栞',newS:10,oldS:10,sym:true,ng:false,read:'しおり・かん',meaning:'道しるべ・知性'},
 {char:'純',newS:10,oldS:10,sym:false,ng:false,read:'じゅん・すみ',meaning:'純粋・清らか'},
-{char:'華',newS:10,oldS:13,sym:true,ng:false,read:'はな・か',meaning:'華やか・才能（草冠：新10/旧13）'},
+{char:'桃',newS:10,oldS:10,sym:false,ng:false,read:'もも・とう',meaning:'愛らしさ・健やか'},
+{char:'桐',newS:10,oldS:10,sym:false,ng:false,read:'きり・とう',meaning:'気品・清らか'},
+{char:'桂',newS:10,oldS:10,sym:false,ng:false,read:'かつら・けい',meaning:'上品・香り高い'},
+{char:'修',newS:10,oldS:10,sym:false,ng:false,read:'しゅう・おさむ',meaning:'学び・誠実・品格'},
+{char:'朔',newS:10,oldS:10,sym:false,ng:false,read:'さく・はじめ',meaning:'新しい始まり・希望'},
+{char:'朗',newS:10,oldS:10,sym:false,ng:false,read:'ろう・あきら',meaning:'明朗・穏やか'},
+{char:'泰',newS:10,oldS:10,sym:true,ng:false,read:'たい・やす',meaning:'安泰・おおらか'},
+{char:'浩',newS:10,oldS:11,sym:false,ng:false,read:'こう・ひろし',meaning:'広い心・豊かさ（新10/旧11）'},
+{char:'祥',newS:10,oldS:11,sym:false,ng:false,read:'しょう・よし',meaning:'幸運・めでたい兆し（新10/旧11）'},
+{char:'恵',newS:10,oldS:12,sym:false,ng:false,read:'めぐみ・けい',meaning:'恵み・思いやり（新10/旧12）'},
+{char:'莉',newS:10,oldS:13,sym:false,ng:false,read:'り',meaning:'可憐・清らか（新10/旧13）'},
+{char:'華',newS:10,oldS:13,sym:true,ng:false,read:'はな・か',meaning:'華やか・才能（新10/旧13）'},
+{char:'桜',newS:10,oldS:21,sym:false,ng:false,read:'さくら・おう',meaning:'愛される・華やか（新10/旧21）'},
 {char:'健',newS:11,oldS:11,sym:false,ng:false,read:'けん・たける',meaning:'健康・たくましさ'},
 {char:'悠',newS:11,oldS:11,sym:false,ng:false,read:'ゆう・はるか',meaning:'ゆったり・大きな心'},
 {char:'唯',newS:11,oldS:11,sym:false,ng:false,read:'ゆい',meaning:'唯一無二・かけがえのない存在'},
 {char:'彩',newS:11,oldS:11,sym:false,ng:false,read:'あや・さい',meaning:'彩り豊か・魅力'},
 {char:'望',newS:11,oldS:11,sym:false,ng:false,read:'のぞみ・ぼう',meaning:'希望・満月のように満ちる'},
-{char:'涼',newS:11,oldS:12,sym:false,ng:false,read:'りょう・すず',meaning:'爽やか・清涼（さんずい：新11/旧12）'},
-{char:'清',newS:11,oldS:12,sym:false,ng:false,read:'きよ・せい',meaning:'清らか・誠実（さんずい：新11/旧12）'},
-{char:'菜',newS:11,oldS:14,sym:false,ng:false,read:'な・さい',meaning:'自然・健やか（草冠：新11/旧14）'},
 {char:'崇',newS:11,oldS:11,sym:true,ng:false,read:'たかし・そう',meaning:'気高い・尊敬される'},
-{char:'理',newS:11,oldS:11,sym:false,ng:false,read:'り・おさむ',meaning:'知性・道理・整う'},
+{char:'梓',newS:11,oldS:11,sym:false,ng:false,read:'あずさ・し',meaning:'しなやか・芯の強さ'},
+{char:'梨',newS:11,oldS:11,sym:true,ng:false,read:'り・なし',meaning:'みずみずしさ・実り'},
+{char:'章',newS:11,oldS:11,sym:true,ng:false,read:'あきら・しょう',meaning:'輝き・才能・美しい紋様'},
+{char:'康',newS:11,oldS:11,sym:false,ng:false,read:'こう・やす',meaning:'健康・安らか'},
+{char:'麻',newS:11,oldS:11,sym:false,ng:false,read:'あさ・ま',meaning:'まっすぐ育つ・清らか'},
+{char:'涼',newS:11,oldS:12,sym:false,ng:false,read:'りょう・すず',meaning:'爽やか・清涼（新11/旧12）'},
+{char:'清',newS:11,oldS:12,sym:false,ng:false,read:'きよ・せい',meaning:'清らか・誠実（新11/旧12）'},
+{char:'理',newS:11,oldS:12,sym:false,ng:false,read:'り・おさむ',meaning:'知性・道理・整う（新11/旧12）'},
+{char:'琉',newS:11,oldS:12,sym:false,ng:false,read:'りゅう・る',meaning:'美しい宝石・輝き（新11/旧12）'},
+{char:'淳',newS:11,oldS:12,sym:false,ng:false,read:'じゅん・あつし',meaning:'素直・純粋・温厚（新11/旧12）'},
+{char:'渚',newS:11,oldS:12,sym:false,ng:false,read:'なぎさ・しょ',meaning:'穏やかな水辺・爽やか（新11/旧12）'},
+{char:'菜',newS:11,oldS:14,sym:false,ng:false,read:'な・さい',meaning:'自然・健やか（新11/旧14）'},
+{char:'隆',newS:11,oldS:16,sym:false,ng:false,read:'たかし・りゅう',meaning:'繁栄・力強さ（新11/旧16）'},
 {char:'晴',newS:12,oldS:12,sym:false,ng:false,read:'はる・せい',meaning:'晴れやか・明るい未来'},
 {char:'結',newS:12,oldS:12,sym:false,ng:false,read:'ゆい・むすぶ',meaning:'良縁・絆・実り'},
 {char:'翔',newS:12,oldS:12,sym:false,ng:false,read:'しょう・かける',meaning:'大空へ羽ばたく・飛躍'},
 {char:'貴',newS:12,oldS:12,sym:true,ng:false,read:'たか・き',meaning:'気品・尊い存在'},
 {char:'朝',newS:12,oldS:12,sym:false,ng:false,read:'あさ・とも',meaning:'希望の朝・爽やか'},
 {char:'智',newS:12,oldS:12,sym:false,ng:false,read:'とも・ち',meaning:'知恵・賢さ'},
-{char:'陽',newS:12,oldS:17,sym:false,ng:false,read:'はる・よう・ひなた',meaning:'太陽・温もり（こざとへん：新12/旧17）'},
-{char:'湊',newS:12,oldS:13,sym:false,ng:false,read:'みなと・そう',meaning:'人が集まる・人気者（さんずい：新12/旧13）'},
-{char:'葵',newS:12,oldS:15,sym:false,ng:false,read:'あおい・き',meaning:'太陽に向かう・気品（草冠：新12/旧15）'},
-{char:'葉',newS:12,oldS:15,sym:false,ng:false,read:'は・よう',meaning:'生命力・自然（草冠：新12/旧15）'},
-{char:'遥',newS:12,oldS:13,sym:false,ng:false,read:'はるか・よう',meaning:'おおらか・未来（しんにょう：新12/旧13）'},
+{char:'晶',newS:12,oldS:12,sym:true,ng:false,read:'あきら・しょう',meaning:'光り輝く・透明感'},
+{char:'絢',newS:12,oldS:12,sym:false,ng:false,read:'あや・けん',meaning:'華やか・美しい彩り'},
+{char:'惇',newS:11,oldS:12,sym:false,ng:false,read:'じゅん・あつし',meaning:'誠実・思いやり（新11/旧12）'},
+{char:'湊',newS:12,oldS:13,sym:false,ng:false,read:'みなと・そう',meaning:'人が集まる・人気者（新12/旧13）'},
+{char:'遥',newS:12,oldS:13,sym:false,ng:false,read:'はるか・よう',meaning:'おおらか・未来（新12/旧13）'},
+{char:'瑛',newS:12,oldS:13,sym:false,ng:false,read:'えい・あきら',meaning:'水晶の輝き・透明感（新12/旧13）'},
+{char:'琴',newS:12,oldS:13,sym:true,ng:false,read:'こと・きん',meaning:'優雅・美しい音色（新12/旧13）'},
+{char:'裕',newS:12,oldS:13,sym:false,ng:false,read:'ゆう・ゆたか',meaning:'豊かな心・寛大（新12/旧13）'},
+{char:'葵',newS:12,oldS:15,sym:false,ng:false,read:'あおい・き',meaning:'太陽に向かう・気品（新12/旧15）'},
+{char:'葉',newS:12,oldS:15,sym:false,ng:false,read:'は・よう',meaning:'生命力・自然（新12/旧15）'},
+{char:'陽',newS:12,oldS:17,sym:false,ng:false,read:'はる・よう・ひなた',meaning:'太陽・温もり（新12/旧17）'},
 {char:'愛',newS:13,oldS:13,sym:false,ng:false,read:'あい・まな',meaning:'深い愛情・思いやり'},
 {char:'新',newS:13,oldS:13,sym:false,ng:false,read:'あらた・しん',meaning:'新鮮・希望の始まり'},
 {char:'詩',newS:13,oldS:13,sym:false,ng:false,read:'うた・し',meaning:'豊かな感性・表現力'},
 {char:'誠',newS:13,oldS:13,sym:false,ng:false,read:'まこと・せい',meaning:'誠実・真心が通じる'},
-{char:'豊',newS:13,oldS:18,sym:true,ng:false,read:'ゆたか・ほう',meaning:'豊かな心・恵み（新13/旧18）'},
-{char:'蒼',newS:13,oldS:16,sym:false,ng:false,read:'あおい・そう',meaning:'爽やか・生命力（草冠：新13/旧16）'},
-{char:'蓮',newS:13,oldS:20,sym:false,ng:false,read:'れん・はす',meaning:'清らか・凛とした美しさ（草冠+しんにょう：新13/旧20）'},
 {char:'暖',newS:13,oldS:13,sym:false,ng:false,read:'だん・のん・はる',meaning:'温もり・優しさ'},
+{char:'聖',newS:13,oldS:13,sym:false,ng:false,read:'せい・ひじり',meaning:'清らか・気高い'},
+{char:'椿',newS:13,oldS:13,sym:false,ng:false,read:'つばき・ちん',meaning:'凛とした美しさ・気品'},
+{char:'楓',newS:13,oldS:13,sym:false,ng:false,read:'かえで・ふう',meaning:'彩り豊か・自立'},
+{char:'鈴',newS:13,oldS:13,sym:false,ng:false,read:'すず・りん',meaning:'愛らしい響き・清らか'},
+{char:'瑞',newS:13,oldS:14,sym:false,ng:false,read:'みず・ずい',meaning:'みずみずしさ・幸運（新13/旧14）'},
+{char:'瑚',newS:13,oldS:14,sym:false,ng:false,read:'こ・ご',meaning:'美しい珊瑚・宝物（新13/旧14）'},
+{char:'蒼',newS:13,oldS:16,sym:false,ng:false,read:'あおい・そう',meaning:'爽やか・生命力（新13/旧16）'},
+{char:'豊',newS:13,oldS:18,sym:true,ng:false,read:'ゆたか・ほう',meaning:'豊かな心・恵み（新13/旧18）'},
+{char:'蓮',newS:13,oldS:20,sym:false,ng:false,read:'れん・はす',meaning:'清らか・凛とした美しさ（新13/旧20）'},
 {char:'颯',newS:14,oldS:14,sym:false,ng:false,read:'はやて・そう',meaning:'爽やか・凛々しい'},
 {char:'碧',newS:14,oldS:14,sym:false,ng:false,read:'あお・みどり',meaning:'美しい宝石・清らか'},
 {char:'綾',newS:14,oldS:14,sym:false,ng:false,read:'あや・りょう',meaning:'繊細な美しさ・彩り'},
+{char:'歌',newS:14,oldS:14,sym:false,ng:false,read:'うた・か',meaning:'豊かな感性・明るさ'},
+{char:'嘉',newS:14,oldS:14,sym:true,ng:false,read:'よし・か',meaning:'めでたい・優れた人柄'},
 {char:'舞',newS:15,oldS:15,sym:false,ng:false,read:'まい・ぶ',meaning:'優美・華やか'},
 {char:'輝',newS:15,oldS:15,sym:false,ng:false,read:'ひかる・き',meaning:'光り輝く・才能'},
 {char:'凛',newS:15,oldS:15,sym:false,ng:false,read:'りん',meaning:'凛々しい・芯の強さ'},
 {char:'穂',newS:15,oldS:15,sym:false,ng:false,read:'ほ・すい',meaning:'実り・豊かさ'},
 {char:'慶',newS:15,oldS:15,sym:false,ng:false,read:'けい・よし',meaning:'喜び・祝福'},
-{char:'澄',newS:15,oldS:16,sym:false,ng:false,read:'すみ・ちょう',meaning:'澄み切った心（さんずい：新15/旧16）'},
+{char:'慧',newS:15,oldS:15,sym:false,ng:false,read:'けい・さと',meaning:'賢さ・鋭い知性'},
+{char:'澄',newS:15,oldS:16,sym:false,ng:false,read:'すみ・ちょう',meaning:'澄み切った心（新15/旧16）'},
+{char:'潤',newS:15,oldS:16,sym:false,ng:false,read:'じゅん・うるおい',meaning:'豊かな恵み・優しさ（新15/旧16）'},
+{char:'璃',newS:15,oldS:16,sym:false,ng:false,read:'り',meaning:'美しい瑠璃・透明感（新15/旧16）'},
 {char:'樹',newS:16,oldS:16,sym:false,ng:false,read:'いつき・じゅ',meaning:'大樹のように大きく育つ'},
 {char:'龍',newS:16,oldS:16,sym:false,ng:false,read:'りゅう・たつ',meaning:'飛躍・力強さ'},
+{char:'澪',newS:16,oldS:17,sym:false,ng:false,read:'みお・れい',meaning:'清らかな水の流れ（新16/旧17）'},
 {char:'優',newS:17,oldS:17,sym:false,ng:false,read:'ゆう・すぐる',meaning:'優しさ・優れた才能'},
-{char:'環',newS:17,oldS:18,sym:false,ng:false,read:'たまき・かん',meaning:'調和・ご縁の輪（王偏：新17/旧18）'},
-{char:'織',newS:18,oldS:18,sym:false,ng:false,read:'おり・しき',meaning:'美しい人生を織りなす'}
+{char:'環',newS:17,oldS:18,sym:false,ng:false,read:'たまき・かん',meaning:'調和・ご縁の輪（新17/旧18）'},
+{char:'翼',newS:17,oldS:18,sym:true,ng:false,read:'つばさ・よく',meaning:'大空へ羽ばたく・希望（新17/旧18）'},
+{char:'織',newS:18,oldS:18,sym:false,ng:false,read:'おり・しき',meaning:'美しい人生を織りなす'},
+{char:'雛',newS:18,oldS:18,sym:false,ng:false,read:'ひな・すう',meaning:'愛らしい・希望'},
+{char:'藍',newS:18,oldS:21,sym:false,ng:false,read:'あい・らん',meaning:'深い美しさ・誠実（新18/旧21）'},
+{char:'麗',newS:19,oldS:19,sym:false,ng:false,read:'れい・うらら',meaning:'華やか・気品あふれる'},
+{char:'瀬',newS:19,oldS:20,sym:false,ng:false,read:'せ・らい',meaning:'清流・爽やか（新19/旧20）'}
 ];
-let kanjiDB=JSON.parse(localStorage.getItem('naming_kanji_db_v1'))||DEFAULT_KANJI_DB;
+const OLD_STROKE_MAP={'広':15,'礼':18,'汐':7,'成':7,'有':8,'快':8,'玖':8,'花':10,'芳':10,'那':11,'歩':7,'拓':9,'波':9,'芽':11,'茉':11,'英':11,'苑':11,'実':14,'海':10,'玲':10,'祐':10,'茜':12,'栄':14,'浩':11,'祥':11,'恵':12,'莉':13,'華':13,'桜':21,'涼':12,'清':12,'理':12,'琉':12,'淳':12,'渚':12,'菜':14,'隆':16,'湊':13,'遥':13,'瑛':13,'琴':13,'裕':13,'葵':15,'葉':15,'陽':17,'瑞':14,'瑚':14,'蒼':16,'豊':18,'蓮':20,'澄':16,'潤':16,'璃':16,'澪':17,'環':18,'翼':18,'藍':21,'瀬':20,'藤':21,'沢':17,'辺':22,'斎':17,'斉':14,'鉄':21,'塩':24,'絵':19,'道':16,'達':16,'進':15,'遠':17,'近':11};
+const SYMMETRIC_SET=new Set(['一','二','十','人','大','士','三','小','文','天','日','木','介','円','央','由','平','禾','玄','史','令','向','吉','同','羽','圭','早','朱','杏','里','幸','空','京','周','尚','青','英','実','奏','春','美','音','星','南','香','亮','泉','茜','栄','夏','真','晃','笑','栞','泰','崇','梨','章','貴','晶','琴','豊','嘉','翼']);
+function initKanjiDB(){
+  const v2=JSON.parse(localStorage.getItem('naming_kanji_db_v2'));
+  if(v2&&Array.isArray(v2)&&v2.length>0)return v2;
+  const v1=JSON.parse(localStorage.getItem('naming_kanji_db_v1'))||[];
+  const baseMap=new Map(DEFAULT_KANJI_DB.map(k=>[k.char,k]));
+  v1.forEach(k=>{if(!baseMap.has(k.char))baseMap.set(k.char,k)});
+  const merged=Array.from(baseMap.values());
+  localStorage.setItem('naming_kanji_db_v2',JSON.stringify(merged));
+  return merged;
+}
+let kanjiDB=initKanjiDB();
 let savedCandidates=JSON.parse(localStorage.getItem('naming_saved_list_v1'))||[];
 let currentSelectedPattern=null;
   let pickedKanji=[];
 const SUPER_GOOD_NUMBERS=new Set([1,3,5,6,11,13,15,16,21,23,24,31,32,33,35,37,41,45,47,48,52]);
+const MEANING_HINTS={'sun':'太陽・明るさ・希望','moon':'月・優美・神秘的','star':'星・輝き・希望の光','sky':'大空・広い心・自由','flower':'花・華やか・愛される','tree':'木・成長・生命力','forest':'森・豊かさ・自然','water':'水・清らか・柔軟性','sea':'海・広い心・包容力','river':'川・清流・穏やか','light':'光・希望・未来','bright':'明朗・輝き・知性','hope':'希望・前向き','love':'愛情・思いやり','peace':'平和・穏やか・調和','joy':'喜び・笑顔・幸福','happy':'幸福・恵み','beauty':'美しさ・気品','pure':'純粋・清らか','wisdom':'知恵・賢さ','truth':'誠実・まっすぐ','dragon':'飛躍・力強さ','bird':'飛躍・自由','wind':'風・爽やか・自由','spring':'春・希望・温かさ','summer':'夏・太陽・エネルギー','autumn':'秋・実り・落ち着き','winter':'冬・凛とした強さ','gold':'輝き・豊かさ','jewel':'宝石・気品・大切さ','king':'リーダーシップ・気品','child':'愛らしい・健やか','heart':'優しい心・思いやり','dream':'夢・希望・豊かな感性','music':'音楽・調和・感性','sound':'心地よい響き・感性','color':'彩り豊か・魅力','fly':'飛躍・大空へ羽ばたく','shine':'輝き・才能','clear':'透明感・清らか'};
+function translateMeaningHints(engList){
+  if(!engList||engList.length===0)return'健やかな成長・良い意味';
+  const matched=[];
+  const joined=engList.join(' ').toLowerCase();
+  for(const[key,jp]of Object.entries(MEANING_HINTS)){
+    if(joined.includes(key)&&!matched.includes(jp))matched.push(jp);
+    if(matched.length>=2)break;
+  }
+  return matched.length>0?matched.join('・'):'健やかな成長・豊かな魅力';
+}
+function ensureAutoFillUI(){
+  const input=document.getElementById('addKChar');
+  if(!input||input.dataset.autoBound)return;
+  input.dataset.autoBound='1';
+  const status=document.createElement('div');
+  status.id='addKAutoStatus';
+  status.style.cssText='font-size:.75rem;color:var(--primary);margin-top:6px;min-height:1.2em;font-weight:600;';
+  input.closest('.card').insertBefore(status,input.closest('.row-2').nextSibling);
+  input.addEventListener('input',onAddKanjiInput);
+}
+let autoFillTimer=null;
+function onAddKanjiInput(){
+  const ch=document.getElementById('addKChar').value.trim();
+  const status=document.getElementById('addKAutoStatus');
+  if(!ch){if(status)status.textContent='';return}
+  if(autoFillTimer)clearTimeout(autoFillTimer);
+  autoFillTimer=setTimeout(async()=>{
+    const existing=kanjiDB.find(k=>k.char===ch);
+    if(existing){
+      document.getElementById('addKRead').value=existing.read;
+      document.getElementById('addKNew').value=existing.newS;
+      document.getElementById('addKOld').value=existing.oldS;
+      document.getElementById('addKMeaning').value=existing.meaning;
+      document.getElementById('addKSym').checked=!!existing.sym;
+      document.getElementById('addKNg').checked=!!existing.ng;
+      if(status)status.textContent=`✨「${ch}」は辞書に登録済みのため情報を自動表示しました（編集して上書き更新も可能です）`;
+      return;
+    }
+    if(SURNAME_DICT[ch]){
+      document.getElementById('addKNew').value=SURNAME_DICT[ch][0];
+      document.getElementById('addKOld').value=SURNAME_DICT[ch][1];
+    }
+    document.getElementById('addKSym').checked=SYMMETRIC_SET.has(ch);
+    if(status)status.textContent=`🔍「${ch}」の読み・画数・意味を自動検索しています...`;
+    try{
+      const res=await fetch(`https://kanjiapi.dev/v1/kanji/${encodeURIComponent(ch)}`);
+      if(res.ok){
+        const data=await res.json();
+        const kuns=(data.kun_readings||[]).slice(0,3).map(r=>r.split('.')[0]);
+        const ons=(data.on_readings||[]).slice(0,2).map(r=>r.replace(/[ァ-ン]/g,s=>String.fromCharCode(s.charCodeAt(0)-0x60)));
+        const reads=Array.from(new Set([...kuns,...ons])).filter(Boolean).join('・');
+        const newS=data.stroke_count||parseInt(document.getElementById('addKNew').value,10)||10;
+        const oldS=OLD_STROKE_MAP[ch]||(SURNAME_DICT[ch]?SURNAME_DICT[ch][1]:newS);
+        const meaning=translateMeaningHints(data.meanings);
+        if(reads)document.getElementById('addKRead').value=reads;
+        document.getElementById('addKNew').value=newS;
+        document.getElementById('addKOld').value=oldS;
+        document.getElementById('addKMeaning').value=meaning;
+        if(status)status.textContent=`✅「${ch}」の読み・画数（新${newS}/旧${oldS}）・意味を自動入力しました！内容を確認して登録してください。`;
+        return;
+      }
+    }catch(e){}
+    if(SURNAME_DICT[ch]){
+      if(status)status.textContent=`✅「${ch}」の画数（新${SURNAME_DICT[ch][0]}/旧${SURNAME_DICT[ch][1]}）を自動入力しました。読みと意味を入力して登録してください。`;
+    }else{
+      if(status)status.textContent=`ℹ️「${ch}」は自動取得対象外のため、読み・画数・意味を入力して登録してください。`;
+    }
+  },250);
+}
 function getElement(n){
   const d=n%10;
   if(d===1||d===2)return'木';
@@ -671,12 +851,17 @@ function addCustomKanji(){
   const sym=document.getElementById('addKSym').checked;
   const ng=document.getElementById('addKNg').checked;
   if(!char||!newS||!oldS){alert('漢字・新字体画数・旧字体画数を入力してください。');return}
-  kanjiDB.unshift({char,newS,oldS,sym,ng,read,meaning});
-  localStorage.setItem('naming_kanji_db_v1',JSON.stringify(kanjiDB));
+  const idx=kanjiDB.findIndex(k=>k.char===char);
+  const entry={char,newS,oldS,sym,ng,read,meaning};
+  if(idx>=0)kanjiDB[idx]=entry;
+  else kanjiDB.unshift(entry);
+  localStorage.setItem('naming_kanji_db_v2',JSON.stringify(kanjiDB));
   document.getElementById('addKChar').value='';
   document.getElementById('addKRead').value='';
   document.getElementById('addKMeaning').value='';
-  alert(`「${char}（新${newS}画 / 旧${oldS}画）」を辞書に登録しました！`);
+  const status=document.getElementById('addKAutoStatus');
+  if(status)status.textContent='';
+  alert(`「${char}（新${newS}画 / 旧${oldS}画）」を辞書に登録しました！（現在 ${kanjiDB.length}字登録済み）`);
 }
 function renderLuckGrid(){
   const grid=document.getElementById('luckGrid');
@@ -705,10 +890,12 @@ function switchTab(tabName,btn){
   document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
   document.getElementById(`tab-${tabName}`).classList.add('active');
   if(btn)btn.classList.add('active');
+  if(tabName==='settings')ensureAutoFillUI();
 }
 updateSurnameStatus();
 renderLuckGrid();
 refreshSavedReport();
+ensureAutoFillUI();
 </script>
 </body>
 </html>
