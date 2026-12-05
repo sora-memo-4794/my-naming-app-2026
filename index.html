@@ -899,7 +899,6 @@ function calculatePatterns(){
   const sArr=(mode==='new')?newArr:oldArr;
   const isOne=(sArr.length===1);
   const surnameSum=sArr.reduce((a,b)=>a+b,0);
-  const firstS=sArr[0];
   const lastS=sArr[sArr.length-1];
   const tenkaku=isOne?surnameSum+1:surnameSum;
   const validS=[];
@@ -917,8 +916,8 @@ function calculatePatterns(){
         const jinkaku=lastS+n1,chikaku=n1+n2,soukaku=surnameSum+n1+n2;
         const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
         if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
-          const shigoto=soukaku-n2;
-          const katei=soukaku-firstS;
+          const shigoto=tenkaku+n1;
+          const katei=chikaku+lastS;
           const shigotoGood=isGoodStroke(shigoto,sites,gender);
           const kateiGood=isGoodStroke(katei,sites,gender);
           if(filterSK&&(!shigotoGood||!kateiGood))continue;
@@ -938,8 +937,8 @@ function calculatePatterns(){
           const jinkaku=lastS+n1,chikaku=n1+n2+n3,soukaku=surnameSum+n1+n2+n3;
           const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
           if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
-            const shigoto=soukaku-n3;
-            const katei=soukaku-firstS;
+            const shigoto=tenkaku+n1;
+            const katei=chikaku+lastS;
             const shigotoGood=isGoodStroke(shigoto,sites,gender);
             const kateiGood=isGoodStroke(katei,sites,gender);
             if(filterSK&&(!shigotoGood||!kateiGood))continue;
@@ -1104,8 +1103,8 @@ function refreshSavedReport(){
   ];
   savedCandidates.forEach((item,idx)=>{
     const p=item.pattern;
-    const shigoto=(p.shigoto!==undefined)?p.shigoto:(p.soukaku-p.strokes[p.strokes.length-1]);
-    const katei=(p.katei!==undefined)?p.katei:(p.soukaku-(p.tenkaku-(p.gaikaku-(p.soukaku-p.jinkaku))));
+    const shigoto=(p.shigoto!==undefined)?p.shigoto:(p.tenkaku+p.strokes[0]);
+    const katei=(p.katei!==undefined)?p.katei:(p.chikaku+(p.jinkaku-p.strokes[0]));
     const sgText=p.shigotoGood?'吉':'標準';
     const ktText=p.kateiGood?'吉':'標準';
     lines.push(`\n■ 候補${idx+1}：${item.fullName}`);
