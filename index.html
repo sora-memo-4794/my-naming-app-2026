@@ -851,7 +851,7 @@ function updateSurnameStatus(){
   if(newArr.length===0){box.textContent='苗字の画数を1文字以上入力してください。';return}
   const sumNew=newArr.reduce((a,b)=>a+b,0);
   const sumOld=oldArr.reduce((a,b)=>a+b,0);
-  const note=newArr.length===1?'1文字苗字のため霊数(+1)を天格・外格に自動適用':`${newArr.length}文字苗字・霊数なし`;
+  const note=newArr.length===1?'1文字苗字のため霊数(+1)を天格・外格・家庭運に自動適用':`${newArr.length}文字苗字・霊数なし`;
   box.textContent=`苗字「${chars.join('')}」：新字体合計 ${sumNew}画 / 旧字体合計 ${sumOld}画（${note}）`;
 }
 const GIRL_AVOID=new Set([21,23,29,33,39]);
@@ -899,6 +899,7 @@ function calculatePatterns(){
   const sArr=(mode==='new')?newArr:oldArr;
   const isOne=(sArr.length===1);
   const surnameSum=sArr.reduce((a,b)=>a+b,0);
+  const firstS=sArr[0];
   const lastS=sArr[sArr.length-1];
   const tenkaku=isOne?surnameSum+1:surnameSum;
   const validS=[];
@@ -916,8 +917,8 @@ function calculatePatterns(){
         const jinkaku=lastS+n1,chikaku=n1+n2,soukaku=surnameSum+n1+n2;
         const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
         if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
-          const shigoto=tenkaku+n1;
-          const katei=chikaku+lastS;
+          const shigoto=soukaku-n2;
+          const katei=isOne?chikaku+1:soukaku-firstS;
           const shigotoGood=isGoodStroke(shigoto,sites,gender);
           const kateiGood=isGoodStroke(katei,sites,gender);
           if(filterSK&&(!shigotoGood||!kateiGood))continue;
@@ -937,8 +938,8 @@ function calculatePatterns(){
           const jinkaku=lastS+n1,chikaku=n1+n2+n3,soukaku=surnameSum+n1+n2+n3;
           const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
           if(isGoodStroke(jinkaku,sites,gender)&&isGoodStroke(chikaku,sites,gender)&&isGoodStroke(gaikaku,sites,gender)&&isGoodStroke(soukaku,sites,gender)){
-            const shigoto=tenkaku+n1;
-            const katei=chikaku+lastS;
+            const shigoto=soukaku-n3;
+            const katei=isOne?chikaku+1:soukaku-firstS;
             const shigotoGood=isGoodStroke(shigoto,sites,gender);
             const kateiGood=isGoodStroke(katei,sites,gender);
             if(filterSK&&(!shigotoGood||!kateiGood))continue;
@@ -1103,8 +1104,8 @@ function refreshSavedReport(){
   ];
   savedCandidates.forEach((item,idx)=>{
     const p=item.pattern;
-    const shigoto=(p.shigoto!==undefined)?p.shigoto:(p.tenkaku+p.strokes[0]);
-    const katei=(p.katei!==undefined)?p.katei:(p.chikaku+(p.jinkaku-p.strokes[0]));
+    const shigoto=(p.shigoto!==undefined)?p.shigoto:(p.soukaku-p.strokes[p.strokes.length-1]);
+    const katei=(p.katei!==undefined)?p.katei:(p.chikaku+1);
     const sgText=p.shigotoGood?'吉':'標準';
     const ktText=p.kateiGood?'吉':'標準';
     lines.push(`\n■ 候補${idx+1}：${item.fullName}`);
