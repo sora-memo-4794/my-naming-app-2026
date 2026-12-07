@@ -495,6 +495,65 @@ let kanjiDB=initKanjiDB();
 let savedCandidates=JSON.parse(localStorage.getItem('naming_saved_list_v1'))||[];
 let currentSelectedPattern=null;
   let pickedKanji=[];
+function createDefaultLuckTable(){
+  const good=new Set([1,3,5,6,7,8,11,13,15,16,17,18,21,23,24,25,29,31,32,33,35,37,38,39,41,45,47,48,52,57,58,61,63,65,67,68,71,73,75,77,78,81]);
+  const t={};
+  for(let i=1;i<=81;i++){const g=good.has(i);t[i]={tora:g,biz:g,shiawase:g}}
+  return t;
+}
+if(!localStorage.getItem('naming_luck_sync_77_78_v1')){
+  [77,78].forEach(n=>{if(luckTable[n]){luckTable[n].tora=true;luckTable[n].biz=true;luckTable[n].shiawase=true;}});
+  localStorage.setItem('naming_luck_table_v1',JSON.stringify(luckTable));
+  localStorage.setItem('naming_luck_sync_77_78_v1','1');
+}
+const STROKE_MEANINGS={
+1:['栄達運','大吉'],2:['動揺運','大凶'],3:['希望運','大吉'],4:['困苦運','大凶'],5:['福寿運','大吉'],
+6:['天徳運','最大吉'],7:['独立運','吉'],8:['根気運','吉'],9:['逆境運','最大凶'],10:['不遇運','最大凶'],
+11:['逢春運','大吉'],12:['挫折運','大凶'],13:['人気運','大吉'],14:['不如意運','凶'],15:['徳望運','最大吉'],
+16:['衆望運','大吉'],17:['権威運','吉'],18:['剛気運','吉'],19:['障害運','最大凶'],20:['災厄運','最大凶'],
+21:['頭領運','大吉','gw'],22:['薄弱運','凶'],23:['頭領運','大吉','gw'],24:['興産運','最大吉'],25:['英敏運','吉'],
+26:['波乱運','凶'],27:['非難運','凶'],28:['遭難運','凶'],29:['知謀運','大吉','gw'],30:['浮沈運','凶'],
+31:['頭領運','最大吉'],32:['僥倖運','大吉'],33:['頭領運','大吉','gw'],34:['不遇運','大凶'],35:['技芸運','吉','gg'],
+36:['英雄運','大凶'],37:['独立運','大吉'],38:['技芸運','吉'],39:['頭領運','大吉','gw'],40:['波乱運','大凶'],
+41:['実力運','大吉'],42:['多芸運','凶'],43:['散財運','凶'],44:['非業運','大凶'],45:['順風運','大吉'],
+46:['破船運','凶'],47:['開花運','最大吉'],48:['名誉運','吉'],49:['変転運','凶'],50:['盛衰運','凶'],
+51:['明暗運','凶'],52:['功利運','大吉'],53:['表裏運','凶'],54:['破兆運','大凶'],55:['機会運','凶'],
+56:['消極運','凶'],57:['天恵運','吉'],58:['再起運','吉'],59:['停頓運','凶'],60:['明暗運','大凶'],
+61:['強剛運','吉'],62:['落花運','大凶'],63:['繁茂運','最大吉'],64:['沈滞運','大凶'],65:['福禄運','大吉'],
+66:['窮迫運','大凶'],67:['引立運','大吉'],68:['堅実運','大吉'],69:['動揺運','大凶'],70:['寂寞運','大凶'],
+71:['潜竜運','吉'],72:['蔵災運','凶'],73:['天与運','吉'],74:['迷路運','凶'],75:['慎重運','吉'],
+76:['孤独運','大凶'],77:['蔵春運','吉'],78:['他力運','吉'],79:['逆境運','大凶'],80:['病災運','大凶'],
+81:['還元運','大吉']
+};
+function getStrokeInfo(num,gender){
+  const n=(num>81)?((num-1)%80)+1:num;
+  const d=STROKE_MEANINGS[n];
+  if(!d)return{name:'',rank:'',note:'',isSuper:false,isGreat:false};
+  const name=d[0];
+  let rank=d[1];
+  let note='';
+  if(d[2]==='gg'){
+    if(gender==='girl'){rank='大吉';note='良妻賢母';}
+    else if(gender==='none'){note='女性大吉';}
+  }else if(d[2]==='gw'){
+    if(gender==='girl'){note='※女性注意';}
+    else if(gender==='none'){note='※女性注意';}
+  }
+  return{name,rank,note,isSuper:rank==='最大吉',isGreat:rank==='大吉'};
+}
+function formatStrokeLabel(num,gender){
+  const info=getStrokeInfo(num,gender);
+  if(!info.name)return`${num}画`;
+  const extra=info.note?`・${info.note}`:'';
+  return`${num}画【${info.name}・${info.rank}${extra}】`;
+}
+function fmtCell(num,gender,bold){
+  const info=getStrokeInfo(num,gender);
+  const color=info.isSuper?'#b91c1c':(info.isGreat?'var(--primary)':'var(--muted)');
+  const weight=info.isSuper?'700':'500';
+  const main=bold?`<strong>${num}画</strong>`:`${num}画`;
+  return`${main}<span style="display:block;font-size:.63rem;line-height:1.15;color:${color};font-weight:${weight};">${info.name}・${info.rank}</span>`;
+}
 Object.assign(OLD_STROKE_MAP,{
 '芸':19,'寿':14,'励':17,'労':12,'声':17,'売':15,'麦':11,'児':8,'参':11,'宝':20,'学':16,'栄':14,'県':16,'昼':11,'発':12,'拝':9,'姫':9,'残':12,'粋':14,'帯':11,'党':20,'竜':16,'朗':11,'脇':12,'剣':15,'圏':15,'検':17,'権':22,'顕':23,'験':23,'厳':20,'減':13,'斎':17,'産':11,'視':12,'歯':15,'辞':19,'触':20,'嘱':24,'芯':10,'寝':14,'慎':14,'薪':19,'尽':14,'逝':14,'盛':12,'静':16,'争':8,'窓':12,'装':13,'層':15,'総':17,'聡':17,'増':15,'蔵':18,'贈':19,'雑':18,'豊':18,'邦':11,'抱':9,'法':9,'泡':9,'訪':11,'膨':18,'毎':7,'満':15,'漫':15,'万':15,'夢':16,'迷':13,'鳴':14,'滅':14,'免':7,'茂':11,'模':15,'黙':16,'弥':17,'薬':21,'訳':20,'有':8,'祐':10,'裕':13,'遊':16,'与':14,'誉':21,'揚':13,'揺':13,'葉':15,'陽':17,'溶':14,'洋':10,'様':15,'謡':17,'抑':8,'来':8,'落':15,'乱':13,'覧':22,'欄':21,'蘭':23,'理':12,'陸':16,'律':9,'流':11,'隆':16,'涼':12,'陵':16,'隣':20,'臨':17,'瑠':15,'涙':12,'塁':18,'類':19,'礼':18,'戻':8,'霊':24,'隷':17,'齢':20,'暦':16,'歴':16,'恋':23,'連':14,'練':15,'錬':17,'炉':20,'郎':14,'浪':11,'廊':13,'楼':15,'漏':15,'腕':14,
 '芹':10,'芽':11,'茉':11,'英':11,'苑':11,'苗':11,'若':11,'苦':11,'茎':13,'苺':11,'茜':12,'草':12,'茶':12,'荒':12,'荘':13,'莉':13,'華':13,'荷':13,'荻':13,'莫':13,'菜':14,'菅':14,'菊':14,'菱':14,'萌':14,'菓':14,'菖':14,'著':14,'葵':15,'萩':15,'葛':15,'萱':15,'董':15,'葦':15,'蒼':16,'蒔':16,'蓉':16,'幕':16,'蒸':16,'蓄':16,'蓋':16,'蓮':20,'蔦':17,'暮':17,'慕':17,'薫':20,'藩':21,'蘇':22,
@@ -507,7 +566,6 @@ Object.assign(OLD_STROKE_MAP,{
 '肌':8,'肝':9,'肖':9,'育':10,'肥':10,'肢':10,'股':10,'肩':10,'肯':10,'胃':11,'背':11,'胎':11,'肺':11,'胡':11,'脈':12,'能':12,'胸':12,'胴':12,'脂':12,'脅':12,'脆':12,'脚':13,'脱':13,'脳':15,'腰':15,'腹':15,'腸':15,'奨':14,'膜':16,'膝':17,'膳':18,'臆':19,'臓':24,
 '防':12,'阻':13,'阿':13,'附':13,'降':14,'限':14,'院':15,'陣':15,'除':15,'陛':15,'陥':16,'陸':16,'陰':16,'陳':16,'陶':16,'陪':16,'隆':16,'陽':17,'隊':17,'階':17,'随':21,'隔':18,'隙':18,'際':19,'障':19,'隠':22,'那':11,'邪':12,'邸':12,'郊':13,'郡':14,'部':15,'郭':15,'郵':15,'郷':16,'都':16,'鄙':18,'鄭':19
 });
-const SUPER_GOOD_NUMBERS=new Set([1,3,5,6,11,13,15,16,21,23,24,31,32,33,35,37,41,45,47,48,52]);
 const SANSAI_DAIKICHI=new Set([
   '木・木・火','木・火・木','木・火・土','木・水・木',
   '火・木・木','火・木・火','火・火・木','火・火・土','火・土・火','火・土・土','火・土・金',
@@ -628,6 +686,13 @@ function translateMeaningHints(engList){
   }
   return matched.length>0?matched.join('・'):'健やかな成長・豊かな魅力';
 }
+function ensureMaxStrokeDefault(){
+  const el=document.getElementById('maxStroke');
+  if(el){
+    el.max='35';
+    el.value='30';
+  }
+}
 function ensureExtraLuckUI(){
   if(document.getElementById('filterShigotoKatei'))return;
   const genderSelect=document.getElementById('genderSelect');
@@ -641,8 +706,8 @@ function ensureExtraLuckUI(){
     <label class="option-item">
       <input type="checkbox" id="filterShigotoKatei">
       <div>
-        <strong>仕事運（社会運）・家庭運も吉数に限定</strong>
-        <span class="option-desc">オフのままでもプレビューと鑑定書に画数・吉凶を自動表示します</span>
+        <strong>仕事運（社会運）・家庭運も「吉以上」に限定</strong>
+        <span class="option-desc">五格と同じ基準で判定し、運勢名（人気運など）と吉凶を自動表示します</span>
       </div>
     </label>
   `;
@@ -804,16 +869,24 @@ function judgeSansai(ten,jin,chi){
   if(SANSAI_KICHI.has(combo))return{combo,rank:'吉',isGood:true};
   return{combo,rank:'凶',isGood:false};
 }
-function calcPriorityScore(item,strokeHasKanji){
+function calcPriorityScore(item,strokeHasKanji,gender){
   let score=0;
   if(item.sansai.rank==='大吉')score+=45;
   else if(item.sansai.rank==='吉')score+=25;
-  if(SUPER_GOOD_NUMBERS.has(item.jinkaku))score+=10;
-  if(SUPER_GOOD_NUMBERS.has(item.chikaku))score+=10;
-  if(SUPER_GOOD_NUMBERS.has(item.gaikaku))score+=10;
-  if(SUPER_GOOD_NUMBERS.has(item.soukaku))score+=10;
-  if(item.shigotoGood)score+=5;
-  if(item.kateiGood)score+=5;
+  [item.jinkaku,item.chikaku,item.gaikaku,item.soukaku].forEach(n=>{
+    const info=getStrokeInfo(n,gender);
+    if(info.isSuper)score+=14;
+    else if(info.isGreat)score+=10;
+    else score+=4;
+  });
+  if(item.shigotoGood){
+    const sInfo=getStrokeInfo(item.shigoto,gender);
+    score+=sInfo.isSuper?7:(sInfo.isGreat?6:4);
+  }
+  if(item.kateiGood){
+    const kInfo=getStrokeInfo(item.katei,gender);
+    score+=kInfo.isSuper?7:(kInfo.isGreat?6:4);
+  }
   if(item.soukaku<=58)score+=15;
   if(item.soukaku>=15&&item.soukaku<=48)score+=5;
   if(item.strokes.every(s=>strokeHasKanji.has(s)))score+=10;
@@ -883,7 +956,7 @@ function calculatePatterns(){
   const useLen3=document.getElementById('len3').checked;
   if(!useLen2&&!useLen3){alert('「2文字名」または「3文字名」にチェックを入れてください。');return}
   const minS=Math.max(1,parseInt(document.getElementById('minStroke').value,10)||1);
-  const maxS=Math.min(25,parseInt(document.getElementById('maxStroke').value,10)||16);
+  const maxS=Math.min(35,parseInt(document.getElementById('maxStroke').value,10)||30);
   const mode=document.querySelector('input[name="countMode"]:checked').value;
   const sites={
     tora:document.getElementById('siteTora').checked,
@@ -924,8 +997,8 @@ function calculatePatterns(){
           if(filterSK&&(!shigotoGood||!kateiGood))continue;
           const sansai=judgeSansai(tenkaku,jinkaku,chikaku);
           if(filterSansai&&!sansai.isGood)continue;
-          const item={len:2,strokes:[n1,n2],tenkaku,jinkaku,chikaku,gaikaku,soukaku,shigoto,katei,shigotoGood,kateiGood,sansai};
-          item.score=calcPriorityScore(item,strokeHasKanji);
+          const item={len:2,strokes:[n1,n2],tenkaku,jinkaku,chikaku,gaikaku,soukaku,shigoto,katei,shigotoGood,kateiGood,sansai,gender};
+          item.score=calcPriorityScore(item,strokeHasKanji,gender);
           results.push(item);
         }
       }
@@ -945,8 +1018,8 @@ function calculatePatterns(){
             if(filterSK&&(!shigotoGood||!kateiGood))continue;
             const sansai=judgeSansai(tenkaku,jinkaku,chikaku);
             if(filterSansai&&!sansai.isGood)continue;
-            const item={len:3,strokes:[n1,n2,n3],tenkaku,jinkaku,chikaku,gaikaku,soukaku,shigoto,katei,shigotoGood,kateiGood,sansai};
-            item.score=calcPriorityScore(item,strokeHasKanji);
+            const item={len:3,strokes:[n1,n2,n3],tenkaku,jinkaku,chikaku,gaikaku,soukaku,shigoto,katei,shigotoGood,kateiGood,sansai,gender};
+            item.score=calcPriorityScore(item,strokeHasKanji,gender);
             results.push(item);
           }
         }
@@ -973,15 +1046,16 @@ function renderPatternTable(results,mode,filterNg,filterSym){
   const limit=150;
   const displayList=results.slice(0,limit);
   badge.textContent=results.length>limit?`上位${limit}件 / 全${results.length}件`:`${results.length}件`;
-  note.textContent='2文字・3文字を問わず「総合優先度が高い順（同点は1文字目の画数が少ない順）」に表示しています。';
+  note.textContent='2文字・3文字を問わず「総合優先度が高い順（同点は1文字目の画数が少ない順）」に、各画数の運勢名・吉凶付きで表示しています。';
   tbody.innerHTML='';
   displayList.forEach((item,idx)=>{
     const tr=document.createElement('tr');
+    const g=item.gender||'none';
     const sb=item.sansai.isGood?`<span class="badge badge-good">${item.sansai.combo} (${item.sansai.rank})</span>`:`<span class="badge badge-warn" style="color:var(--danger);background:#fee2e2;">${item.sansai.combo} (${item.sansai.rank})</span>`;
     let rankBadge=`<span class="badge badge-neutral">★ ${item.len}字</span>`;
-    if(item.score>=95)rankBadge=`<span class="badge badge-good">★★★ ${item.len}字</span>`;
-    else if(item.score>=75)rankBadge=`<span class="badge badge-warn">★★ ${item.len}字</span>`;
-    tr.innerHTML=`<td>${rankBadge}</td><td><strong>${item.strokes.join('画＋')}画</strong></td><td>${item.jinkaku}画</td><td>${item.chikaku}画</td><td>${item.gaikaku}画</td><td><strong>${item.soukaku}画</strong></td><td>${sb}</td>`;
+    if(item.score>=105)rankBadge=`<span class="badge badge-good">★★★ ${item.len}字</span>`;
+    else if(item.score>=80)rankBadge=`<span class="badge badge-warn">★★ ${item.len}字</span>`;
+    tr.innerHTML=`<td>${rankBadge}</td><td><strong>${item.strokes.join('画＋')}画</strong></td><td>${fmtCell(item.jinkaku,g,false)}</td><td>${fmtCell(item.chikaku,g,false)}</td><td>${fmtCell(item.gaikaku,g,false)}</td><td>${fmtCell(item.soukaku,g,true)}</td><td>${sb}</td>`;
     tr.onclick=()=>{
       document.querySelectorAll('#patternTableBody tr').forEach(r=>r.classList.remove('selected'));
       tr.classList.add('selected');
@@ -1018,7 +1092,8 @@ function selectPatternForKanji(pattern,mode,filterNg,filterSym){
   currentKanjiFilterState={mode,filterNg,filterSym};
   pickedKanji=new Array(pattern.len).fill(null);
   ensureNetKanjiIndex();
-  document.getElementById('selectedPatternLabel').textContent=`選択中：${pattern.strokes.join('画＋')}画（総格 ${pattern.soukaku}画）`;
+  const sInfo=getStrokeInfo(pattern.soukaku,pattern.gender||'none');
+  document.getElementById('selectedPatternLabel').textContent=`選択中：${pattern.strokes.join('画＋')}画（総格 ${pattern.soukaku}画・${sInfo.name}）`;
   const container=document.getElementById('kanjiColumns');
   container.innerHTML='';
   pattern.strokes.forEach((stroke,posIdx)=>{
@@ -1077,10 +1152,17 @@ function updatePreviewBox(extraNote){
   const givenStr=pickedKanji.map((k,idx)=>k?k.char:`(${currentSelectedPattern.strokes[idx]}画)`).join('');
   document.getElementById('previewNameText').textContent=`${surnameStr} ${givenStr}`;
   const p=currentSelectedPattern;
-  const sgLabel=p.shigotoGood?'吉':'標準';
-  const ktLabel=p.kateiGood?'吉':'標準';
+  const g=p.gender||'none';
+  const detailEl=document.getElementById('previewDetailText');
+  detailEl.style.whiteSpace='pre-line';
+  const line1=`天格:${formatStrokeLabel(p.tenkaku,g)} / 人格:${formatStrokeLabel(p.jinkaku,g)} / 地格:${formatStrokeLabel(p.chikaku,g)}`;
+  const line2=`外格:${formatStrokeLabel(p.gaikaku,g)} / 総格:${formatStrokeLabel(p.soukaku,g)}`;
+  const line3=`仕事運:${formatStrokeLabel(p.shigoto,g)} / 家庭運:${formatStrokeLabel(p.katei,g)} ｜ 三才:${p.sansai.combo}(${p.sansai.rank})`;
   const readSummary=pickedKanji.filter(Boolean).map(k=>`${k.char}[${k.read||'取得中'}・旧${k.oldS}/新${k.newS}]`).join(' / ');
-  document.getElementById('previewDetailText').textContent=`天格:${p.tenkaku}画 / 人格:${p.jinkaku}画(吉) / 地格:${p.chikaku}画(吉) / 外格:${p.gaikaku}画(吉) / 総格:${p.soukaku}画(吉) ｜ 仕事運:${p.shigoto}画(${sgLabel}) / 家庭運:${p.katei}画(${ktLabel}) ｜ 三才:${p.sansai.combo}(${p.sansai.rank})${readSummary?' ｜ '+readSummary:''}${extraNote||''}`;
+  const lines=[line1,line2,line3];
+  if(readSummary)lines.push(`選択漢字：${readSummary}`);
+  if(extraNote)lines.push(extraNote);
+  detailEl.textContent=lines.join('\n');
 }
 function saveCurrentCandidate(){
   if(!currentSelectedPattern)return;
@@ -1104,14 +1186,20 @@ function refreshSavedReport(){
   ];
   savedCandidates.forEach((item,idx)=>{
     const p=item.pattern;
+    const g=p.gender||'none';
     const shigoto=(p.shigoto!==undefined)?p.shigoto:(p.soukaku-p.strokes[p.strokes.length-1]);
     const katei=(p.katei!==undefined)?p.katei:(p.chikaku+1);
-    const sgText=p.shigotoGood?'吉':'標準';
-    const ktText=p.kateiGood?'吉':'標準';
     lines.push(`\n■ 候補${idx+1}：${item.fullName}`);
     lines.push(`・画数構成：${p.strokes.join('画 ＋ ')}画`);
-    lines.push(`・五格判定：天格 ${p.tenkaku}画 / 人格 ${p.jinkaku}画【吉】 / 地格 ${p.chikaku}画【吉】 / 外格 ${p.gaikaku}画【吉】 / 総格 ${p.soukaku}画【吉】`);
-    lines.push(`・四運補足：仕事運（社会運） ${shigoto}画【${sgText}】 / 家庭運 ${katei}画【${ktText}】`);
+    lines.push('・五格判定：');
+    lines.push(`  - 天格：${formatStrokeLabel(p.tenkaku,g)}`);
+    lines.push(`  - 人格：${formatStrokeLabel(p.jinkaku,g)}`);
+    lines.push(`  - 地格：${formatStrokeLabel(p.chikaku,g)}`);
+    lines.push(`  - 外格：${formatStrokeLabel(p.gaikaku,g)}`);
+    lines.push(`  - 総格：${formatStrokeLabel(p.soukaku,g)}`);
+    lines.push('・四運判定：');
+    lines.push(`  - 仕事運（社会運）：${formatStrokeLabel(shigoto,g)}`);
+    lines.push(`  - 家庭運：${formatStrokeLabel(katei,g)}`);
     lines.push(`・三才配置（五行）：${p.sansai.combo}（${p.sansai.rank}）`);
     if(item.readings.length>0){
       lines.push('・漢字の読みと意味：');
@@ -1170,9 +1258,11 @@ function renderLuckGrid(){
   grid.innerHTML='';
   for(let i=1;i<=81;i++){
     const st=luckTable[i];
+    const info=getStrokeInfo(i,'none');
+    const c=info.isSuper?'#b91c1c':(info.isGreat?'var(--primary)':'var(--muted)');
     const cell=document.createElement('div');
     cell.className='luck-cell';
-    cell.innerHTML=`<strong>${i}画</strong><div class="luck-toggles"><button class="luck-btn ${st.tora?'on':''}" onclick="toggleLuck(${i},'tora')">虎</button><button class="luck-btn ${st.biz?'on':''}" onclick="toggleLuck(${i},'biz')">biz</button><button class="luck-btn ${st.shiawase?'on':''}" onclick="toggleLuck(${i},'shiawase')">幸</button></div>`;
+    cell.innerHTML=`<strong>${i}画</strong><span style="display:block;font-size:.66rem;color:${c};">${info.name}・${info.rank}${info.note?`(${info.note})`:''}</span><div class="luck-toggles"><button class="luck-btn ${st.tora?'on':''}" onclick="toggleLuck(${i},'tora')">虎</button><button class="luck-btn ${st.biz?'on':''}" onclick="toggleLuck(${i},'biz')">biz</button><button class="luck-btn ${st.shiawase?'on':''}" onclick="toggleLuck(${i},'shiawase')">幸</button></div>`;
     grid.appendChild(cell);
   }
 }
@@ -1197,6 +1287,7 @@ function switchTab(tabName,btn){
     ensureBackupUI();
   }
 }
+ensureMaxStrokeDefault();
 ensureExtraLuckUI();
 updateSurnameStatus();
 renderLuckGrid();
