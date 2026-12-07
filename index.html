@@ -495,6 +495,9 @@ let kanjiDB=initKanjiDB();
 let savedCandidates=JSON.parse(localStorage.getItem('naming_saved_list_v1'))||[];
 let currentSelectedPattern=null;
   let pickedKanji=[];
+let favoriteKanji=JSON.parse(localStorage.getItem('naming_fav_kanji_v1'))||[];
+let favEditMode=false;
+let favDeleteSelected=new Set();
 function createDefaultLuckTable(){
   const good=new Set([1,3,5,6,7,8,11,13,15,16,17,18,21,23,24,25,29,31,32,33,35,37,38,39,41,45,47,48,52,57,58,61,63,65,67,68,71,73,75,77,78,81]);
   const t={};
@@ -586,6 +589,302 @@ let netStrokeMap=JSON.parse(localStorage.getItem('naming_net_strokes_v1'))||null
 let netKanjiDetailCache=JSON.parse(localStorage.getItem('naming_net_details_v1'))||{};
 let netLoadingProgress='';
 let isNetLoading=false;
+function ensureFavStyles(){
+  if(document.getElementById('favKanjiStyle'))return;
+  const st=document.createElement('style');
+  st.id='favKanjiStyle';
+  st.textContent=`
+    .kanji-chip{position:relative;}
+    .kanji-chip.is-fav{
+      background:#fef3c7 !important;
+      border:1.5px solid #f59e0b !important;
+      box-shadow:0 1px 4px rgba(245,158,11,.25);
+    }
+    .kanji-chip.is-fav .k-char{color:#b45309 !important;font-weight:800;}
+    .kanji-chip.is-fav .k-meta{color:#92400e !important;}
+    .kanji-chip.is-fav::after{
+      content:'★';
+      position:absolute;
+      top:1px;
+      right:3px;
+      font-size:.6rem;
+      line-height:1;
+      color:#d97706;
+    }
+    .kanji-chip.is-fav.picked{
+      background:var(--primary) !important;
+      border:2px solid #f59e0b !important;
+      box-shadow:0 0 0 2px rgba(245,158,11,.45);
+    }
+    .kanji-chip.is-fav.picked .k-char,
+    .kanji-chip.is-fav.picked .k-meta{color:#fff !important;}
+    .kanji-chip.is-fav.picked::after{color:#fde047;}
+    #kanjiColumns.fav-edit-active .kanji-col{
+      border:1.5px dashed #f59e0b;
+      background:#fffbeb;
+    }
+    .fav-toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:6px;
+      margin:0 0 10px 0;
+      padding:8px 10px;
+      background:#fffbeb;
+      border:1px solid #fde68a;
+      border-radius:10px;
+    }
+    .fav-mode-btn{
+      padding:6px 11px;
+      border-radius:8px;
+      border:1.5px solid #f59e0b;
+      background:#fff;
+      color:#b45309;
+      font-size:.78rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .fav-mode-btn.active{
+      background:#f59e0b;
+      color:#fff;
+      box-shadow:0 2px 6px rgba(245,158,11,.35);
+    }
+    .fav-sub-btn{
+      padding:6px 10px;
+      border-radius:8px;
+      border:1px solid #d1d5db;
+      background:#fff;
+      color:#374151;
+      font-size:.76rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .fav-mode-hint{
+      width:100%;
+      font-size:.72rem;
+      color:#92400e;
+      margin-top:2px;
+    }
+    .fav-manager-panel{
+      display:none;
+      margin:0 0 12px 0;
+      padding:10px 12px;
+      background:#fff;
+      border:1.5px solid #fcd34d;
+      border-radius:10px;
+    }
+    .fav-manager-panel.open{display:block;}
+    .fav-mgr-list{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin:8px 0 10px 0;
+      max-height:180px;
+      overflow-y:auto;
+    }
+    .fav-mgr-chip{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:4px 9px;
+      border-radius:8px;
+      border:1.5px solid #f59e0b;
+      background:#fef3c7;
+      color:#92400e;
+      font-size:.86rem;
+      font-weight:700;
+      cursor:pointer;
+      user-select:none;
+    }
+    .fav-mgr-chip.del-sel{
+      background:#fee2e2;
+      border-color:#dc2626;
+      color:#b91c1c;
+      text-decoration:line-through;
+    }
+    .fav-mgr-actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+    }
+    .fav-danger-btn{
+      padding:6px 10px;
+      border-radius:8px;
+      border:1px solid #dc2626;
+      background:#dc2626;
+      color:#fff;
+      font-size:.75rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .fav-danger-btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+    }
+    .fav-outline-danger{
+      padding:6px 10px;
+      border-radius:8px;
+      border:1px solid #dc2626;
+      background:#fff;
+      color:#dc2626;
+      font-size:.75rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+  `;
+  document.head.appendChild(st);
+}
+function isFavKanji(ch){
+  return favoriteKanji.includes(ch);
+}
+function saveFavoriteKanji(){
+  localStorage.setItem('naming_fav_kanji_v1',JSON.stringify(favoriteKanji));
+}
+function toggleFavoriteKanji(ch){
+  const idx=favoriteKanji.indexOf(ch);
+  if(idx>=0){
+    favoriteKanji.splice(idx,1);
+    favDeleteSelected.delete(ch);
+  }else{
+    favoriteKanji.unshift(ch);
+  }
+  saveFavoriteKanji();
+  refreshAllFavHighlights();
+  renderFavManagerList();
+  updateBackupStatus();
+}
+function sortWithFavFirst(list){
+  return list.slice().sort((a,b)=>{
+    const fa=isFavKanji(a.char)?1:0;
+    const fb=isFavKanji(b.char)?1:0;
+    return fb-fa;
+  });
+}
+function ensureFavUI(){
+  ensureFavStyles();
+  const colsWrap=document.getElementById('kanjiColumns');
+  if(!colsWrap||document.getElementById('favToolbar'))return;
+  const bar=document.createElement('div');
+  bar.id='favToolbar';
+  bar.className='fav-toolbar';
+  bar.innerHTML=`
+    <button type="button" id="favModeBtn" class="fav-mode-btn" onclick="toggleFavEditMode()">☆ お気に入り登録／解除モード：OFF</button>
+    <button type="button" id="favManageBtn" class="fav-sub-btn" onclick="toggleFavManagerPanel()">★ お気に入り管理（0字）</button>
+    <div id="favModeHint" class="fav-mode-hint">通常モード：漢字をタップすると名前候補に選択（★ゴールド表示＝お気に入り登録済み）</div>
+  `;
+  const panel=document.createElement('div');
+  panel.id='favManagerPanel';
+  panel.className='fav-manager-panel';
+  panel.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong style="font-size:.82rem;color:#92400e;">★ 登録済みお気に入り漢字（タップで解除対象を選択）</strong>
+      <button type="button" class="fav-sub-btn" style="padding:3px 8px;font-size:.72rem;" onclick="toggleFavManagerPanel(false)">閉じる</button>
+    </div>
+    <div id="favMgrList" class="fav-mgr-list"></div>
+    <div class="fav-mgr-actions">
+      <button type="button" id="favRemoveSelBtn" class="fav-danger-btn" onclick="removeSelectedFavorites()" disabled>選択した0字を解除</button>
+      <button type="button" id="favClearSelBtn" class="fav-sub-btn" onclick="clearFavDeleteSelection()" style="display:none;">選択クリア</button>
+      <button type="button" id="favClearAllBtn" class="fav-outline-danger" onclick="clearAllFavorites()">すべて一括解除</button>
+    </div>
+  `;
+  colsWrap.parentElement.insertBefore(bar,colsWrap);
+  colsWrap.parentElement.insertBefore(panel,colsWrap);
+  renderFavManagerList();
+}
+function toggleFavEditMode(forceState){
+  favEditMode=(typeof forceState==='boolean')?forceState:!favEditMode;
+  const btn=document.getElementById('favModeBtn');
+  const hint=document.getElementById('favModeHint');
+  const cols=document.getElementById('kanjiColumns');
+  if(btn){
+    btn.classList.toggle('active',favEditMode);
+    btn.textContent=favEditMode?'★ お気に入り登録／解除モード：ON（タップで切替）':'☆ お気に入り登録／解除モード：OFF';
+  }
+  if(hint){
+    hint.textContent=favEditMode
+      ?'【お気に入り編集中】下の漢字をタップするたびに登録／解除が切り替わります。終わったら上のボタンでOFFに戻してください。'
+      :'通常モード：漢字をタップすると名前候補に選択（★ゴールド表示＝お気に入り登録済み）';
+  }
+  if(cols)cols.classList.toggle('fav-edit-active',favEditMode);
+}
+function toggleFavManagerPanel(forceOpen){
+  const panel=document.getElementById('favManagerPanel');
+  if(!panel)return;
+  const next=(typeof forceOpen==='boolean')?forceOpen:!panel.classList.contains('open');
+  panel.classList.toggle('open',next);
+  if(next)renderFavManagerList();
+}
+function refreshAllFavHighlights(){
+  document.querySelectorAll('#kanjiColumns .kanji-chip').forEach(chip=>{
+    const ch=chip.dataset.char;
+    if(ch)chip.classList.toggle('is-fav',isFavKanji(ch));
+  });
+  const mBtn=document.getElementById('favManageBtn');
+  if(mBtn)mBtn.textContent=`★ お気に入り管理（${favoriteKanji.length}字）`;
+}
+function renderFavManagerList(){
+  const mBtn=document.getElementById('favManageBtn');
+  if(mBtn)mBtn.textContent=`★ お気に入り管理（${favoriteKanji.length}字）`;
+  const listEl=document.getElementById('favMgrList');
+  const remBtn=document.getElementById('favRemoveSelBtn');
+  const clrSelBtn=document.getElementById('favClearSelBtn');
+  const allBtn=document.getElementById('favClearAllBtn');
+  if(!listEl)return;
+  Array.from(favDeleteSelected).forEach(ch=>{if(!favoriteKanji.includes(ch))favDeleteSelected.delete(ch);});
+  listEl.innerHTML='';
+  if(favoriteKanji.length===0){
+    listEl.innerHTML='<div style="font-size:.76rem;color:var(--muted);padding:4px 0;">まだお気に入り登録された漢字はありません。「お気に入り登録／解除モード」をONにして一覧からタップすると登録できます。</div>';
+  }else{
+    favoriteKanji.forEach(ch=>{
+      const chip=document.createElement('span');
+      const isSel=favDeleteSelected.has(ch);
+      chip.className='fav-mgr-chip'+(isSel?' del-sel':'');
+      const kInfo=kanjiDB.find(k=>k.char===ch);
+      const oldS=kInfo?kInfo.oldS:(netStrokeMap&&netStrokeMap[ch]?getOldStrokeOf(ch,netStrokeMap[ch]):'');
+      const strokeTxt=oldS?`<span style="font-size:.66rem;font-weight:600;opacity:.8;">${oldS}画</span>`:'';
+      chip.innerHTML=`<span>${isSel?'✕':'★'}</span><span>${ch}</span>${strokeTxt}`;
+      chip.onclick=()=>{
+        if(favDeleteSelected.has(ch))favDeleteSelected.delete(ch);
+        else favDeleteSelected.add(ch);
+        renderFavManagerList();
+      };
+      listEl.appendChild(chip);
+    });
+  }
+  const selCnt=favDeleteSelected.size;
+  if(remBtn){
+    remBtn.disabled=(selCnt===0);
+    remBtn.textContent=`選択した${selCnt}字を解除`;
+  }
+  if(clrSelBtn)clrSelBtn.style.display=(selCnt>0)?'inline-block':'none';
+  if(allBtn)allBtn.disabled=(favoriteKanji.length===0);
+}
+function clearFavDeleteSelection(){
+  favDeleteSelected.clear();
+  renderFavManagerList();
+}
+function removeSelectedFavorites(){
+  const cnt=favDeleteSelected.size;
+  if(cnt===0)return;
+  if(!confirm(`選択した ${cnt}字 をお気に入りから解除しますか？`))return;
+  favoriteKanji=favoriteKanji.filter(ch=>!favDeleteSelected.has(ch));
+  favDeleteSelected.clear();
+  saveFavoriteKanji();
+  refreshAllFavHighlights();
+  renderFavManagerList();
+  updateBackupStatus();
+}
+function clearAllFavorites(){
+  if(favoriteKanji.length===0)return;
+  if(!confirm(`お気に入り登録している全 ${favoriteKanji.length}字 を一括解除しますか？`))return;
+  favoriteKanji=[];
+  favDeleteSelected.clear();
+  saveFavoriteKanji();
+  refreshAllFavHighlights();
+  renderFavManagerList();
+  updateBackupStatus();
+}
 async function ensureNetKanjiIndex(){
   if(netStrokeMap||isNetLoading)return;
   isNetLoading=true;
@@ -732,7 +1031,7 @@ function ensureBackupUI(){
   card.className='card';
   card.innerHTML=`
     <h2 class="card-title"><span>データのバックアップ・復元</span><span id="backupSummaryBadge" class="badge badge-neutral"></span></h2>
-    <p style="font-size:.78rem;color:var(--muted);margin:0 0 10px 0;">追加した漢字辞書・吉数判定の変更・提案リストをテキスト形式でコピー保管し、いつでも復元できます。</p>
+    <p style="font-size:.78rem;color:var(--muted);margin:0 0 10px 0;">追加した漢字辞書・お気に入り漢字・吉数判定の変更・提案リストをテキスト形式でコピー保管し、いつでも復元できます。</p>
     <div style="margin-bottom:8px;"><button class="btn btn-accent" style="width:100%;" onclick="exportBackupData()">📋 バックアップデータをコピー</button></div>
     <textarea id="backupTextArea" rows="4" placeholder="「バックアップデータをコピー」を押すとここにデータが出力されます。復元するときは保管しておいたデータをここに貼り付けて下のボタンを押してください。" style="font-size:.75rem;"></textarea>
     <div style="margin-top:8px;"><button class="btn btn-outline" style="width:100%;font-weight:700;" onclick="importBackupData()">📥 貼り付けたデータから復元する</button></div>
@@ -742,18 +1041,19 @@ function ensureBackupUI(){
 }
 function updateBackupStatus(){
   const badge=document.getElementById('backupSummaryBadge');
-  if(badge)badge.textContent=`辞書 ${kanjiDB.length}字 / 提案 ${savedCandidates.length}件`;
+  if(badge)badge.textContent=`辞書 ${kanjiDB.length}字 / ★${favoriteKanji.length}字 / 提案 ${savedCandidates.length}件`;
 }
 function exportBackupData(){
   const ta=document.getElementById('backupTextArea');
   if(!ta)return;
   const payload={
     app:'naming-dashboard',
-    version:1,
+    version:2,
     exportedAt:new Date().toISOString(),
     kanjiDB,
     luckTable,
-    savedCandidates
+    savedCandidates,
+    favoriteKanji
   };
   const json=JSON.stringify(payload);
   ta.value=json;
@@ -786,11 +1086,11 @@ function importBackupData(){
     alert('データの形式が正しくありません。コピーした文字列の最初（{）から最後（}）まで欠けずに貼り付けられているか確認してください。');
     return;
   }
-  if(!parsed||(!Array.isArray(parsed.kanjiDB)&&!parsed.luckTable&&!Array.isArray(parsed.savedCandidates))){
+  if(!parsed||(!Array.isArray(parsed.kanjiDB)&&!parsed.luckTable&&!Array.isArray(parsed.savedCandidates)&&!Array.isArray(parsed.favoriteKanji))){
     alert('このバックアップデータは読み込めませんでした。');
     return;
   }
-  if(!confirm('現在の漢字辞書・吉数設定・提案リストをバックアップデータの内容で上書き復元しますか？'))return;
+  if(!confirm('現在の漢字辞書・お気に入り・吉数設定・提案リストをバックアップデータの内容で上書き復元しますか？'))return;
   if(Array.isArray(parsed.kanjiDB)&&parsed.kanjiDB.length>0){
     kanjiDB=parsed.kanjiDB;
     localStorage.setItem('naming_kanji_db_v2',JSON.stringify(kanjiDB));
@@ -803,10 +1103,16 @@ function importBackupData(){
     savedCandidates=parsed.savedCandidates;
     localStorage.setItem('naming_saved_list_v1',JSON.stringify(savedCandidates));
   }
+  if(Array.isArray(parsed.favoriteKanji)){
+    favoriteKanji=Array.from(new Set(parsed.favoriteKanji));
+    saveFavoriteKanji();
+  }
   renderLuckGrid();
   refreshSavedReport();
+  refreshAllFavHighlights();
+  renderFavManagerList();
   updateBackupStatus();
-  alert(`復元が完了しました！（漢字辞書：${kanjiDB.length}字 / 提案リスト：${savedCandidates.length}件）`);
+  alert(`復元が完了しました！（漢字辞書：${kanjiDB.length}字 / お気に入り：${favoriteKanji.length}字 / 提案リスト：${savedCandidates.length}件）`);
 }
 let autoFillTimer=null;
 function onAddKanjiInput(){
@@ -1068,12 +1374,17 @@ function renderPatternTable(results,mode,filterNg,filterSym){
 let currentKanjiFilterState={mode:'strict',filterNg:true,filterSym:false};
 function createKanjiChip(k,posIdx,colEl){
   const chip=document.createElement('div');
-  chip.className='kanji-chip';
+  chip.className='kanji-chip'+(isFavKanji(k.char)?' is-fav':'');
+  chip.dataset.char=k.char;
   const symM=k.sym?'◈':'';
   const diffM=`旧${k.oldS}/新${k.newS}`;
   chip.innerHTML=`<span class="k-char">${k.char}</span><span class="k-meta">${symM}${diffM}</span>`;
   if(k.read)chip.title=`${k.char}（${k.read}｜旧${k.oldS}画/新${k.newS}画）：${k.meaning}`;
   chip.onclick=async()=>{
+    if(favEditMode){
+      toggleFavoriteKanji(k.char);
+      return;
+    }
     colEl.querySelectorAll('.kanji-chip').forEach(c=>c.classList.remove('picked'));
     chip.classList.add('picked');
     if(k.isNet&&!k.read){
@@ -1091,13 +1402,14 @@ function selectPatternForKanji(pattern,mode,filterNg,filterSym){
   currentSelectedPattern=pattern;
   currentKanjiFilterState={mode,filterNg,filterSym};
   pickedKanji=new Array(pattern.len).fill(null);
+  ensureFavUI();
   ensureNetKanjiIndex();
   const sInfo=getStrokeInfo(pattern.soukaku,pattern.gender||'none');
   document.getElementById('selectedPatternLabel').textContent=`選択中：${pattern.strokes.join('画＋')}画（総格 ${pattern.soukaku}画・${sInfo.name}）`;
   const container=document.getElementById('kanjiColumns');
   container.innerHTML='';
   pattern.strokes.forEach((stroke,posIdx)=>{
-    const cands=getAvailableKanjiForStroke(stroke,mode,filterNg,filterSym);
+    const cands=sortWithFavFirst(getAvailableKanjiForStroke(stroke,mode,filterNg,filterSym));
     const col=document.createElement('div');
     col.className='kanji-col';
     col.dataset.stroke=stroke;
@@ -1128,7 +1440,7 @@ function updateNetBlocks(){
       netEl.innerHTML=`<div style="font-size:.72rem;color:var(--muted);padding:4px;">${netLoadingProgress||'読み込み準備中...'}</div>`;
       return;
     }
-    const netCands=getNetKanjiForStroke(stroke,mode,filterNg,filterSym);
+    const netCands=sortWithFavFirst(getNetKanjiForStroke(stroke,mode,filterNg,filterSym));
     if(countEl)countEl.textContent=`厳選${baseCnt}字 ＋ 他${netCands.length}字`;
     netEl.innerHTML='';
     if(netCands.length===0){
@@ -1289,6 +1601,7 @@ function switchTab(tabName,btn){
 }
 ensureMaxStrokeDefault();
 ensureExtraLuckUI();
+ensureFavUI();
 updateSurnameStatus();
 renderLuckGrid();
 refreshSavedReport();
