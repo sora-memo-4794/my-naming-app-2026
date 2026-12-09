@@ -1016,6 +1016,10 @@ function ensureMaxStrokeDefault(){
     el.value='30';
   }
 }
+function ensureSansaiDefault(){
+  const el=document.getElementById('filterSansai');
+  if(el)el.checked=true;
+}
 function ensureExtraLuckUI(){
   if(document.getElementById('filterShigotoKatei'))return;
   const genderSelect=document.getElementById('genderSelect');
@@ -1243,7 +1247,7 @@ function updateSurnameStatus(){
   if(newArr.length===0){box.textContent='苗字の画数を1文字以上入力してください。';return}
   const sumNew=newArr.reduce((a,b)=>a+b,0);
   const sumOld=oldArr.reduce((a,b)=>a+b,0);
-  const note=newArr.length===1?'1文字苗字のため霊数(+1)を天格・外格・家庭運に自動適用':`${newArr.length}文字苗字・霊数なし`;
+  const note=newArr.length===1?'1文字苗字のため霊数(+1)を天格・外格に自動適用':`${newArr.length}文字苗字・霊数なし`;
   box.textContent=`苗字「${chars.join('')}」：新字体合計 ${sumNew}画 / 旧字体合計 ${sumOld}画（${note}）`;
 }
 const GIRL_AVOID=new Set([21,23,29,33,39]);
@@ -1291,7 +1295,6 @@ function calculatePatterns(){
   const sArr=(mode==='new')?newArr:oldArr;
   const isOne=(sArr.length===1);
   const surnameSum=sArr.reduce((a,b)=>a+b,0);
-  const firstS=sArr[0];
   const lastS=sArr[sArr.length-1];
   const tenkaku=isOne?surnameSum+1:surnameSum;
   const tenkakuGood=isGoodStroke(tenkaku,sites,'none');
@@ -1332,8 +1335,8 @@ function calculatePatterns(){
       for(const n2 of validS){
         const jinkaku=lastS+n1,chikaku=n1+n2,soukaku=surnameSum+n1+n2;
         const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
-        const shigoto=soukaku-n2;
-        const katei=isOne?chikaku+1:soukaku-firstS;
+        const shigoto=surnameSum+n1;
+        const katei=chikaku+lastS;
         evalAndPush([n1,n2],jinkaku,chikaku,gaikaku,soukaku,shigoto,katei);
       }
     }
@@ -1344,8 +1347,8 @@ function calculatePatterns(){
         for(const n3 of validS){
           const jinkaku=lastS+n1,chikaku=n1+n2+n3,soukaku=surnameSum+n1+n2+n3;
           const gaikaku=isOne?(soukaku+1)-jinkaku:soukaku-jinkaku;
-          const shigoto=soukaku-n3;
-          const katei=isOne?chikaku+1:soukaku-firstS;
+          const shigoto=surnameSum+n1;
+          const katei=chikaku+lastS;
           evalAndPush([n1,n2,n3],jinkaku,chikaku,gaikaku,soukaku,shigoto,katei);
         }
       }
@@ -1527,8 +1530,8 @@ function refreshSavedReport(){
   savedCandidates.forEach((item,idx)=>{
     const p=item.pattern;
     const g=p.gender||'none';
-    const shigoto=(p.shigoto!==undefined)?p.shigoto:(p.soukaku-p.strokes[p.strokes.length-1]);
-    const katei=(p.katei!==undefined)?p.katei:(p.chikaku+1);
+    const shigoto=(p.shigoto!==undefined)?p.shigoto:((p.soukaku-p.chikaku)+p.strokes[0]);
+    const katei=(p.katei!==undefined)?p.katei:(p.chikaku+(p.jinkaku-p.strokes[0]));
     const gaiTag=p.gaikakuIsKake?'欠け要素':'';
     lines.push(`\n■ 候補${idx+1}：${item.fullName}`);
     lines.push(`・画数構成：${p.strokes.join('画 ＋ ')}画`);
@@ -1629,6 +1632,7 @@ function switchTab(tabName,btn){
   }
 }
 ensureMaxStrokeDefault();
+ensureSansaiDefault();
 ensureExtraLuckUI();
 ensureFavUI();
 updateSurnameStatus();
