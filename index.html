@@ -498,6 +498,8 @@ let currentSelectedPattern=null;
 let favoriteKanji=JSON.parse(localStorage.getItem('naming_fav_kanji_v1'))||[];
 let favEditMode=false;
 let favDeleteSelected=new Set();
+let autoSuggestPage=0;
+let currentAutoExamples=[];
 function createDefaultLuckTable(){
   const good=new Set([1,3,5,6,7,8,11,13,15,16,17,18,21,23,24,25,29,31,32,33,35,37,38,39,41,45,47,48,52,57,58,61,63,65,67,68,71,73,75,77,78,81]);
   const t={};
@@ -609,6 +611,18 @@ const SANSAI_KICHI=new Set([
 ]);
 const BASIC_NG_SET=new Set(['死','病','苦','痛','悪','凶','災','禍','厄','罪','罰','殺','毒','呪','怨','恨','怒','悲','哀','泣','涙','愁','憂','寂','孤','貧','乏','弱','劣','敗','負','亡','喪','葬','墓','鬼','魔','妖','狂','痴','愚','鈍','怠','卑','醜','汚','濁','腐','朽','枯','滅','破','壊','崩','折','割','裂','断','絶','捨','棄','逃','迷','惑','盲','闇','暗','寒','冷','凍','霜','霧','荒','暴','盗','賊','偽','詐','妄','邪','貪','嫉','妬','憎','嫌','怖','恐','怯','慌','焦','疲','労','老','衰','退','廃','堕','墜','沈','没','溺','陥','縛','拘','囚','獄','刑','虐','殴','刺','斬','撃','戦','闘','争','奪','侵','襲','略','叛','逆','離','別','去','失','欠','損','傷','害','患','疫','鬱','雨']);
 const MEANING_HINTS={'sun':'太陽・明るさ・希望','moon':'月・優美・神秘的','star':'星・輝き・希望の光','sky':'大空・広い心・自由','flower':'花・華やか・愛される','tree':'木・成長・生命力','forest':'森・豊かさ・自然','water':'水・清らか・柔軟性','sea':'海・広い心・包容力','river':'川・清流・穏やか','light':'光・希望・未来','bright':'明朗・輝き・知性','hope':'希望・前向き','love':'愛情・思いやり','peace':'平和・穏やか・調和','joy':'喜び・笑顔・幸福','happy':'幸福・恵み','beauty':'美しさ・気品','pure':'純粋・清らか','wisdom':'知恵・賢さ','truth':'誠実・まっすぐ','dragon':'飛躍・力強さ','bird':'飛躍・自由','wind':'風・爽やか・自由','spring':'春・希望・温かさ','summer':'夏・太陽・エネルギー','autumn':'秋・実り・落ち着き','winter':'冬・凛とした強さ','gold':'輝き・豊かさ','jewel':'宝石・気品・大切さ','king':'リーダーシップ・気品','child':'愛らしい・健やか','heart':'優しい心・思いやり','dream':'夢・希望・豊かな感性','music':'音楽・調和・感性','sound':'心地よい響き・感性','color':'彩り豊か・魅力','fly':'飛躍・大空へ羽ばたく','shine':'輝き・才能','clear':'透明感・清らか'};
+const BOY_END_SET=new Set(['斗','翔','人','太','汰','大','樹','輝','真','誠','介','助','輔','郎','朗','志','司','士','希','紀','貴','陽','晴','悠','優','蓮','律','仁','雅','彦','央','生','哉','也','弥','矢','磨','己','響','隼','駿','龍','竜','隆','昇','彰','亮','良','雄','勇','剛','健','賢','悟','聡','智','拓','翼','颯','蒼','碧','湊','航','陸','岳','琉','瑛','煌','耀','歩','夢','叶','弦','奏','宙','空','嶺','峰','臣','征','政','成','馬','平','吾','将','虎','獅','光','海','和','智']);
+const BOY_ONLY_SET=new Set(['太','汰','斗','介','助','輔','郎','朗','雄','剛','彦','也','哉','臣','征','馬','平','吾','虎','獅','将','勇','健','賢','士','司','男','夫','弘','博','浩','隆','龍','竜','駿','隼']);
+const GIRL_END_SET=new Set(['菜','奈','那','花','華','音','乃','子','美','実','帆','穂','歩','葉','羽','晴','結','莉','梨','璃','凛','凜','鈴','咲','桜','紗','沙','彩','綾','織','希','稀','紀','季','姫','妃','怜','玲','澪','雫','優','悠','柚','芽','愛','心','恋','詩','歌','香','佳','嘉','楓','葵','茜','杏','栞','舞','恵','瑠','麗','亜','衣','依','絵','世','代','夢','望','遥','陽','暖','日','虹','星','月','雪','澄','涼','蘭','蓮','紬','紡','絆','奏','碧','瑚','胡','桃','苺','千','和','光','海']);
+const GIRL_ONLY_SET=new Set(['菜','奈','花','華','乃','子','美','帆','穂','莉','梨','咲','桜','紗','綾','織','姫','妃','澪','雫','柚','愛','恋','香','佳','栞','舞','恵','麗','衣','依','絵','桃','苺','鈴','芽','実']);
+const KANJI_THEMES=[
+  {id:'sky',label:'空・光の調和',chars:'陽晴光輝明晃旭暁宙空天星月虹翔翼遥颯風凪雲希望煌耀照昇朝暖日蒼',words:['太陽','光','空','星','月','飛躍','希望','風','明る','輝','朝']},
+  {id:'nature',label:'自然・草花の調和',chars:'花華菜葉芽樹森林楓桜咲葵茜蘭蓮莉梨穂杏柚萌茂若茉芹萩緑翠碧草春夏季秋',words:['花','木','森','自然','草','葉','実り','成長','春','夏','秋','植物','咲']},
+  {id:'water',label:'水・清らかさの調和',chars:'海湊澪涼澄清渚汐沙紗潤雫琉渓航凛凜雪泉碧蒼波流泉',words:['水','海','川','清','透明','涼','雪','雫','潤']},
+  {id:'heart',label:'優しさ・心の調和',chars:'愛心優悠恵慈結紬紡絆仁誠真和穏暖幸福慶喜穂帆乃美彩綾織笑',words:['愛','優し','心','思いやり','穏やか','調和','幸','結','絆','誠実','平和']},
+  {id:'art',label:'音・美しさの調和',chars:'音奏詩歌響舞彩絵璃瑠玲怜瑛珠琴鈴麗雅華絢栞',words:['音','美','感性','宝石','気品','彩り','優雅','芸術','舞']},
+  {id:'strength',label:'力強さ・知性の調和',chars:'大太斗人勇剛健賢智聡悟拓翔駿隼龍竜隆勝征輝律岳陸凛凜剣誠志司士貴',words:['力強','知性','知恵','リーダー','賢','勇','成長','飛躍','まっすぐ']}
+];
 let netStrokeMap=JSON.parse(localStorage.getItem('naming_net_strokes_v1'))||null;
 let netKanjiDetailCache=JSON.parse(localStorage.getItem('naming_net_details_v1'))||{};
 let netLoadingProgress='';
@@ -756,6 +770,82 @@ function ensureFavStyles(){
       font-weight:700;
       cursor:pointer;
     }
+    .auto-ex-box{
+      margin:12px 0;
+      padding:11px 12px;
+      background:#f0f7f8;
+      border:1.5px solid #b6d4d8;
+      border-radius:11px;
+    }
+    .auto-ex-head{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      align-items:center;
+      gap:6px;
+      margin-bottom:8px;
+    }
+    .auto-ex-title{
+      font-size:.84rem;
+      font-weight:800;
+      color:var(--primary);
+    }
+    .auto-ex-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+      gap:8px;
+    }
+    .auto-ex-card{
+      background:#fff;
+      border:1.5px solid #cbd5e1;
+      border-radius:9px;
+      padding:8px 10px;
+      cursor:pointer;
+      transition:all .15s ease;
+      text-align:left;
+    }
+    .auto-ex-card:hover{
+      border-color:var(--primary);
+      box-shadow:0 2px 6px rgba(44,74,82,.12);
+    }
+    .auto-ex-card.applied{
+      border-color:var(--primary);
+      background:#e6f2f4;
+      box-shadow:0 0 0 2px rgba(44,74,82,.18);
+    }
+    .auto-ex-name{
+      font-size:1.02rem;
+      font-weight:800;
+      color:#1e293b;
+      letter-spacing:.04em;
+    }
+    .auto-ex-read{
+      font-size:.72rem;
+      color:#475569;
+      margin-top:2px;
+    }
+    .auto-ex-tags{
+      display:flex;
+      flex-wrap:wrap;
+      gap:4px;
+      margin-top:5px;
+    }
+    .auto-ex-tag{
+      font-size:.63rem;
+      font-weight:700;
+      padding:1px 6px;
+      border-radius:999px;
+      background:#e2e8f0;
+      color:#334155;
+    }
+    .auto-ex-tag.fav{
+      background:#fef3c7;
+      color:#b45309;
+    }
+    .auto-ex-tag.theme{
+      background:#dcfce7;
+      color:#166534;
+    }
   `;
   document.head.appendChild(st);
 }
@@ -777,6 +867,7 @@ function toggleFavoriteKanji(ch){
   refreshAllFavHighlights();
   renderFavManagerList();
   updateBackupStatus();
+  if(pickedKanji[0])renderAutoNameExamples();
 }
 function sortWithFavFirst(list){
   return list.slice().sort((a,b)=>{
@@ -815,6 +906,240 @@ function ensureFavUI(){
   colsWrap.parentElement.insertBefore(bar,colsWrap);
   colsWrap.parentElement.insertBefore(panel,colsWrap);
   renderFavManagerList();
+}
+function ensureAutoExampleUI(){
+  ensureFavStyles();
+  const colsWrap=document.getElementById('kanjiColumns');
+  if(!colsWrap||document.getElementById('autoNameExamplesBox'))return;
+  const box=document.createElement('div');
+  box.id='autoNameExamplesBox';
+  box.className='auto-ex-box';
+  box.innerHTML=`
+    <div class="auto-ex-head">
+      <span class="auto-ex-title" id="autoExTitle">✨ 1文字目に合う名前の参考例</span>
+      <button type="button" id="autoExNextBtn" class="fav-sub-btn" style="display:none;padding:4px 9px;font-size:.72rem;" onclick="showNextAutoExamples()">🔄 別の参考例を見る</button>
+    </div>
+    <div id="autoExBody" style="font-size:.76rem;color:var(--muted);">💡 上の「1文字目」の漢字をタップすると、相性の良い2文字目以降を自動で組み合わせて参考例を表示します。</div>
+  `;
+  colsWrap.parentElement.insertBefore(box,colsWrap.nextSibling);
+}
+function getKanjiThemes(kObj){
+  const res=[];
+  const m=kObj.meaning||'';
+  for(const th of KANJI_THEMES){
+    if(th.chars.includes(kObj.char)||th.words.some(w=>m.includes(w))){
+      res.push(th);
+    }
+  }
+  return res;
+}
+function pickShortReading(kObj,isLast,totalLen){
+  const raw=(kObj.read||'').trim();
+  if(!raw||raw==='未設定'||raw.includes('人名用')||raw.includes('常用'))return'';
+  const parts=raw.split(/[・、,\/\s]+/)
+    .map(r=>r.replace(/[ァ-ン]/g,s=>String.fromCharCode(s.charCodeAt(0)-0x60)).replace(/[^ぁ-んー]/g,''))
+    .filter(Boolean);
+  if(parts.length===0)return'';
+  const targetLen=(totalLen===3)?1:(isLast?1:2);
+  const scored=parts.map((r,idx)=>{
+    let sc=10-idx*1.5;
+    if(r.length===targetLen)sc+=4;
+    else if(r.length===2)sc+=3;
+    else if(r.length===1)sc+=2;
+    else if(r.length>=4)sc-=4;
+    return{r,sc};
+  }).sort((a,b)=>b.sc-a.sc);
+  return scored[0].r;
+}
+function getPoolForAutoPos(stroke,mode,filterNg,filterSym){
+  const base=getAvailableKanjiForStroke(stroke,mode,filterNg,filterSym);
+  if(base.length>=12)return base;
+  const net=getNetKanjiForStroke(stroke,mode,filterNg,filterSym);
+  const netFav=net.filter(k=>isFavKanji(k.char));
+  const netNamed=net.filter(k=>!isFavKanji(k.char)&&(BOY_END_SET.has(k.char)||GIRL_END_SET.has(k.char)));
+  const netRest=net.filter(k=>!isFavKanji(k.char)&&!BOY_END_SET.has(k.char)&&!GIRL_END_SET.has(k.char));
+  return [...base,...netFav,...netNamed,...netRest.slice(0,Math.max(0,18-base.length-netFav.length-netNamed.length))];
+}
+function scoreAutoCombo(kArr,gender){
+  let sc=0;
+  const k1=kArr[0];
+  const last=kArr[kArr.length-1];
+  const rest=kArr.slice(1);
+  const chars=kArr.map(k=>k.char);
+  if(new Set(chars).size<chars.length)sc-=60;
+  let favCnt=0;
+  rest.forEach(k=>{
+    if(isFavKanji(k.char)){sc+=28;favCnt++;}
+    if(!k.isNet)sc+=18;
+  });
+  if(gender==='boy'){
+    if(BOY_END_SET.has(last.char))sc+=20;
+    rest.forEach(k=>{
+      if(GIRL_ONLY_SET.has(k.char))sc-=35;
+      else if(BOY_END_SET.has(k.char))sc+=6;
+    });
+  }else if(gender==='girl'){
+    if(GIRL_END_SET.has(last.char))sc+=20;
+    rest.forEach(k=>{
+      if(BOY_ONLY_SET.has(k.char))sc-=35;
+      else if(GIRL_END_SET.has(k.char))sc+=6;
+    });
+  }else{
+    if(BOY_END_SET.has(last.char)||GIRL_END_SET.has(last.char))sc+=12;
+  }
+  const t1=getKanjiThemes(k1);
+  let matchedTheme=null;
+  for(const k of rest){
+    const tk=getKanjiThemes(k);
+    const hit=t1.find(x=>tk.some(y=>y.id===x.id));
+    if(hit){
+      sc+=14;
+      if(!matchedTheme)matchedTheme=hit.label;
+    }
+  }
+  const reads=kArr.map((k,idx)=>pickShortReading(k,idx===kArr.length-1,kArr.length));
+  const fullRead=reads.every(Boolean)?reads.join(''):'';
+  if(fullRead){
+    if(kArr.length===2){
+      if(fullRead.length===3||fullRead.length===4)sc+=10;
+      else if(fullRead.length===2)sc+=5;
+      else if(fullRead.length>=6)sc-=6;
+    }else{
+      if(fullRead.length===3||fullRead.length===4)sc+=12;
+      else if(fullRead.length===5)sc+=6;
+      else if(fullRead.length>=7)sc-=8;
+    }
+    if(reads[0]&&reads[1]&&reads[0]===reads[1])sc-=15;
+    if(reads[0]&&reads[1]&&reads[0].slice(-1)===reads[1][0])sc-=4;
+  }
+  return{sc,favCnt,matchedTheme,fullRead};
+}
+function buildAutoNameExamples(){
+  if(!currentSelectedPattern||!pickedKanji[0])return[];
+  const{mode,filterNg,filterSym}=currentKanjiFilterState;
+  const gender=currentSelectedPattern.gender||document.getElementById('genderSelect').value||'none';
+  const k1=pickedKanji[0];
+  const p=currentSelectedPattern;
+  const rawCombos=[];
+  if(p.len===2){
+    const pool2=getPoolForAutoPos(p.strokes[1],mode,filterNg,filterSym);
+    pool2.forEach(k2=>{
+      const ev=scoreAutoCombo([k1,k2],gender);
+      rawCombos.push({kanjis:[k1,k2],...ev});
+    });
+  }else if(p.len===3){
+    const pool2=getPoolForAutoPos(p.strokes[1],mode,filterNg,filterSym);
+    const pool3=getPoolForAutoPos(p.strokes[2],mode,filterNg,filterSym);
+    const pre2=pool2.map(k2=>({k:k2,s:(isFavKanji(k2.char)?25:0)+(!k2.isNet?15:0)+((gender==='boy'&&GIRL_ONLY_SET.has(k2.char))?-25:0)+((gender==='girl'&&BOY_ONLY_SET.has(k2.char))?-25:0)})).sort((a,b)=>b.s-a.s).slice(0,18).map(x=>x.k);
+    const pre3=pool3.map(k3=>({k:k3,s:(isFavKanji(k3.char)?25:0)+(!k3.isNet?15:0)+((gender==='boy'&&BOY_END_SET.has(k3.char))?18:0)+((gender==='girl'&&GIRL_END_SET.has(k3.char))?18:0)+((gender==='boy'&&GIRL_ONLY_SET.has(k3.char))?-25:0)+((gender==='girl'&&BOY_ONLY_SET.has(k3.char))?-25:0)})).sort((a,b)=>b.s-a.s).slice(0,18).map(x=>x.k);
+    pre2.forEach(k2=>{
+      pre3.forEach(k3=>{
+        const ev=scoreAutoCombo([k1,k2,k3],gender);
+        rawCombos.push({kanjis:[k1,k2,k3],...ev});
+      });
+    });
+  }
+  rawCombos.sort((a,b)=>b.sc-a.sc);
+  const diversified=[];
+  const usedKey=new Set();
+  const pos2Count={};
+  const pos3Count={};
+  for(const c of rawCombos){
+    const key=c.kanjis.map(k=>k.char).join('');
+    if(usedKey.has(key))continue;
+    const c2=c.kanjis[1].char;
+    const c3=c.kanjis[2]?c.kanjis[2].char:'';
+    if(p.len===3&&(pos2Count[c2]||0)>=2&&(pos3Count[c3]||0)>=2)continue;
+    usedKey.add(key);
+    pos2Count[c2]=(pos2Count[c2]||0)+1;
+    if(c3)pos3Count[c3]=(pos3Count[c3]||0)+1;
+    diversified.push(c);
+    if(diversified.length>=36)break;
+  }
+  return diversified;
+}
+function renderAutoNameExamples(){
+  ensureAutoExampleUI();
+  const titleEl=document.getElementById('autoExTitle');
+  const bodyEl=document.getElementById('autoExBody');
+  const nextBtn=document.getElementById('autoExNextBtn');
+  if(!bodyEl||!titleEl)return;
+  if(!currentSelectedPattern||!pickedKanji[0]){
+    currentAutoExamples=[];
+    titleEl.textContent='✨ 1文字目に合う名前の参考例';
+    bodyEl.innerHTML='<span style="font-size:.76rem;color:var(--muted);">💡 上の「1文字目」の漢字をタップすると、相性の良い2文字目以降を自動で組み合わせて参考例を表示します。</span>';
+    if(nextBtn)nextBtn.style.display='none';
+    return;
+  }
+  currentAutoExamples=buildAutoNameExamples();
+  const k1=pickedKanji[0];
+  titleEl.textContent=`✨「${k1.char}」に合う名前の参考例（タップで反映）`;
+  if(currentAutoExamples.length===0){
+    bodyEl.innerHTML='<span style="font-size:.76rem;color:var(--muted);">該当画数の2文字目以降の候補が見つかりませんでした（ネット辞書を読み込み中の場合は完了後に自動表示されます）。</span>';
+    if(nextBtn)nextBtn.style.display='none';
+    return;
+  }
+  const pageSize=6;
+  const totalPages=Math.ceil(currentAutoExamples.length/pageSize);
+  if(autoSuggestPage>=totalPages)autoSuggestPage=0;
+  const slice=currentAutoExamples.slice(autoSuggestPage*pageSize,(autoSuggestPage+1)*pageSize);
+  if(nextBtn){
+    nextBtn.style.display=(totalPages>1)?'inline-block':'none';
+    nextBtn.textContent=`🔄 別の参考例を見る（${autoSuggestPage+1}/${totalPages}）`;
+  }
+  const{chars}=getSurnameData();
+  const surnameStr=chars.join('');
+  const gender=currentSelectedPattern.gender||'none';
+  const grid=document.createElement('div');
+  grid.className='auto-ex-grid';
+  slice.forEach((ex,idx)=>{
+    const givenStr=ex.kanjis.map(k=>k.char).join('');
+    const isApplied=ex.kanjis.every((k,pos)=>pickedKanji[pos]&&pickedKanji[pos].char===k.char);
+    const card=document.createElement('button');
+    card.type='button';
+    card.className='auto-ex-card'+(isApplied?' applied':'');
+    const tags=[];
+    if(ex.favCnt>0)tags.push('<span class="auto-ex-tag fav">★お気に入り</span>');
+    if(ex.matchedTheme)tags.push(`<span class="auto-ex-tag theme">${ex.matchedTheme}</span>`);
+    if(tags.length===0){
+      const gTag=(gender==='boy')?'男の子向き':((gender==='girl')?'女の子向き':'バランス◎');
+      tags.push(`<span class="auto-ex-tag">${gTag}</span>`);
+    }
+    const readText=ex.fullRead?`読み例：${ex.fullRead}`:ex.kanjis.slice(1).map(k=>`${k.char}(旧${k.oldS}/新${k.newS})`).join('＋');
+    card.innerHTML=`
+      <div class="auto-ex-name">${surnameStr} ${givenStr}</div>
+      <div class="auto-ex-read">${readText}</div>
+      <div class="auto-ex-tags">${tags.join('')}</div>
+    `;
+    card.onclick=()=>applyAutoNameExample(ex);
+    grid.appendChild(card);
+  });
+  bodyEl.innerHTML='';
+  bodyEl.appendChild(grid);
+}
+function showNextAutoExamples(){
+  autoSuggestPage++;
+  renderAutoNameExamples();
+}
+async function applyAutoNameExample(ex){
+  if(!ex||!currentSelectedPattern)return;
+  const cols=document.querySelectorAll('#kanjiColumns .kanji-col');
+  for(let pos=1;pos<ex.kanjis.length;pos++){
+    const k=ex.kanjis[pos];
+    pickedKanji[pos]=k;
+    const col=cols[pos];
+    if(col){
+      col.querySelectorAll('.kanji-chip').forEach(c=>{
+        c.classList.toggle('picked',c.dataset.char===k.char);
+      });
+    }
+    if(k.isNet&&!k.read){
+      updatePreviewBox('（読み・意味を取得中...）');
+      await fetchNetKanjiDetail(k);
+    }
+  }
+  updatePreviewBox();
+  renderAutoNameExamples();
 }
 function toggleFavEditMode(forceState){
   favEditMode=(typeof forceState==='boolean')?forceState:!favEditMode;
@@ -898,6 +1223,7 @@ function removeSelectedFavorites(){
   refreshAllFavHighlights();
   renderFavManagerList();
   updateBackupStatus();
+  if(pickedKanji[0])renderAutoNameExamples();
 }
 function clearAllFavorites(){
   if(favoriteKanji.length===0)return;
@@ -908,6 +1234,7 @@ function clearAllFavorites(){
   refreshAllFavHighlights();
   renderFavManagerList();
   updateBackupStatus();
+  if(pickedKanji[0])renderAutoNameExamples();
 }
 async function ensureNetKanjiIndex(){
   if(netStrokeMap||isNetLoading)return;
@@ -1416,11 +1743,21 @@ function createKanjiChip(k,posIdx,colEl){
     if(k.isNet&&!k.read){
       pickedKanji[posIdx]=k;
       updatePreviewBox('（読み・意味を取得中...）');
+      if(posIdx===0){
+        autoSuggestPage=0;
+        renderAutoNameExamples();
+      }
       await fetchNetKanjiDetail(k);
       chip.title=`${k.char}（${k.read}｜旧${k.oldS}画/新${k.newS}画）：${k.meaning}`;
     }
     pickedKanji[posIdx]=k;
     updatePreviewBox();
+    if(posIdx===0){
+      autoSuggestPage=0;
+      renderAutoNameExamples();
+    }else if(pickedKanji[0]){
+      renderAutoNameExamples();
+    }
   };
   return chip;
 }
@@ -1428,7 +1765,9 @@ function selectPatternForKanji(pattern,mode,filterNg,filterSym){
   currentSelectedPattern=pattern;
   currentKanjiFilterState={mode,filterNg,filterSym};
   pickedKanji=new Array(pattern.len).fill(null);
+  autoSuggestPage=0;
   ensureFavUI();
+  ensureAutoExampleUI();
   ensureNetKanjiIndex();
   const sInfo=getStrokeInfo(pattern.soukaku,pattern.gender||'none');
   document.getElementById('selectedPatternLabel').textContent=`選択中：${pattern.strokes.join('画＋')}画（総格 ${pattern.soukaku}画・${sInfo.name}｜${pattern.score}点）`;
@@ -1450,6 +1789,7 @@ function selectPatternForKanji(pattern,mode,filterNg,filterSym){
     }
   });
   updateNetBlocks();
+  renderAutoNameExamples();
   updatePreviewBox();
 }
 function updateNetBlocks(){
@@ -1481,6 +1821,9 @@ function updateNetBlocks(){
       }
     }
   });
+  if(pickedKanji[0]&&currentAutoExamples.length===0){
+    renderAutoNameExamples();
+  }
 }
 function updatePreviewBox(extraNote){
   const box=document.getElementById('previewBox');
@@ -1635,6 +1978,7 @@ ensureMaxStrokeDefault();
 ensureSansaiDefault();
 ensureExtraLuckUI();
 ensureFavUI();
+ensureAutoExampleUI();
 updateSurnameStatus();
 renderLuckGrid();
 refreshSavedReport();
