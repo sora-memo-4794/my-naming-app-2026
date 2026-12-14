@@ -407,8 +407,7 @@ function updatePatternCopyUI(){
 }
 function execCopyPatternList(list,label){
   if(!list.length)return;
-  const text=list.map(item=>item.strokes.join('-')).join('
-');
+  const text=list.map(item=>item.strokes.join('-')).join('\n');
   copyTextToClipboard(text,()=>{
     const statusEl=document.getElementById('patternCopyStatus');
     if(statusEl){
@@ -1100,8 +1099,7 @@ function updatePreviewBox(extraNote){
   const lines=[line1,line2,line3];
   if(readSummary)lines.push(`選択漢字：${readSummary}`);
   if(extraNote)lines.push(extraNote);
-  detailEl.textContent=lines.join('
-');
+  detailEl.textContent=lines.join('\n');
 }
 function saveCurrentCandidate(){
   if(!currentSelectedPattern)return;
@@ -1133,8 +1131,7 @@ function refreshSavedReport(){
     const shigoto=(p.shigoto!==undefined)?p.shigoto:((p.soukaku-p.chikaku)+p.strokes[0]);
     const katei=(p.katei!==undefined)?p.katei:(p.chikaku+(p.jinkaku-p.strokes[0]));
     const gaiTag=p.gaikakuIsKake?'欠け要素':'';
-    lines.push(`
-■ 候補${idx+1}：${item.fullName}`);
+    lines.push(`\n■ 候補${idx+1}：${item.fullName}`);
     lines.push(`・画数構成：${p.strokes.join('画 ＋ ')}画`);
     lines.push('・五格判定：');
     lines.push(`  - 天格：${formatStrokeLabel(p.tenkaku,'none')}`);
@@ -1151,10 +1148,8 @@ function refreshSavedReport(){
       item.readings.forEach(r=>lines.push(`  - ${r}`));
     }
   });
-  lines.push('
-----------------------------------------');
-  out.value=lines.join('
-');
+  lines.push('\n----------------------------------------');
+  out.value=lines.join('\n');
 }
 function clearSavedList(){
   if(!confirm('提案リストをすべて消去しますか？'))return;
